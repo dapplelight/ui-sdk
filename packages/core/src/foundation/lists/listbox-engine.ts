@@ -159,9 +159,17 @@ function revealInList(el: HTMLElement, stop: HTMLElement | undefined) {
       /(auto|scroll)/.test(style.overflowY) &&
       node.scrollHeight > node.clientHeight
     ) {
+      // A transform around the list, like a popup's scale as it opens, scales
+      // the boxes and not the scroll position, so the offset is scaled back.
+      // The layout size is rounded, so a size within its rounding isn't scaled.
+      const box = node.getBoundingClientRect()
+      const layout = node.offsetHeight
+      const scale =
+        layout > 0 && box.height > 0 && Math.abs(layout - box.height) > 0.5
+          ? layout / box.height
+          : 1
       const top =
-        el.getBoundingClientRect().top -
-        node.getBoundingClientRect().top -
+        (el.getBoundingClientRect().top - box.top) * scale -
         node.clientTop +
         node.scrollTop
       const before = parseFloat(style.scrollPaddingTop) || 0
@@ -665,6 +673,11 @@ function createListboxEngine(
     }
   }
 
+  // The highlight last scrolled into view, so one that mounts highlighted, like
+  // a default value's, scrolls into view once, and not again each time a
+  // virtualized list mounts it.
+  let shown: string | null = null
+
   function highlight(
     key: string | null,
     { focus = true, event }: { focus?: boolean; event?: Event } = {}
@@ -692,6 +705,7 @@ function createListboxEngine(
     }
     const el = registry.get(key)?.el
     if (el?.isConnected) {
+      shown = key
       reveal(el, focus)
     }
   }
@@ -896,6 +910,10 @@ function createListboxEngine(
         continue
       }
       liveLabel(entry.key, entry)
+      if (store.get().highlighted === entry.key && shown !== entry.key) {
+        shown = entry.key
+        reveal(entry.el, false)
+      }
       // Watched once it's in the page: Vue registers items before it inserts them.
       if (entry.el.parentNode) {
         observeParent(entry.el.parentNode)
