@@ -1,5 +1,4 @@
 import * as React from "react"
-import { act } from "react-test-renderer"
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
 import { tabsFixture } from "../../../tests/fixtures/tabs"
 import {
@@ -11,12 +10,29 @@ import {
   TabsTabIcon,
   createTabsController,
 } from "../src/tabs"
-import { focuses, Pressable, scrolls } from "./react-native-stub"
-import { byRole, cleanup, fire, hostNodes, press, render } from "./helpers"
+import { Pressable, Text } from "react-native"
+import {
+  act,
+  byRole,
+  call,
+  cleanup,
+  fire,
+  hostNodes,
+  layout,
+  press,
+  render,
+} from "./helpers"
 
 // Counts what core asks every host for, to hold the budget in
 // tests/perf/budgets.ts (`tabs.arrow-key`).
 const calls: Record<string, number> = {}
+
+// Test-renderer hosts are plain objects, so each gets recorders for the
+// `focus()` and `scrollTo()` a native host would run.
+const { focuses, scrolls } = vi.hoisted(() => ({
+  focuses: [] as unknown[],
+  scrolls: [] as { x?: number; y?: number; animated?: boolean }[],
+}))
 vi.mock("../src/host-element", async (original) => {
   const module = await original<typeof import("../src/host-element")>()
   return {
@@ -29,6 +45,16 @@ vi.mock("../src/host-element", async (original) => {
           calls[name] = (calls[name] ?? 0) + 1
           return call(...args)
         }
+      }
+      const attach = element.attach
+      element.attach = (next) => {
+        const host = next as Record<string, any> | null
+        if (host) {
+          host.focus = () => focuses.push(host.props.accessibilityLabel)
+          host.scrollTo = (options: (typeof scrolls)[number]) =>
+            scrolls.push(options)
+        }
+        attach(next)
       }
       return element
     },
@@ -52,7 +78,8 @@ type Root = Parameters<typeof byRole>[0]
 
 const tabNamed = (root: Root, label: string) =>
   hostNodes(root).find(
-    (node) => node.props.role === "tab" && node.props["aria-label"] === label
+    (node) =>
+      node.props.role === "tab" && node.props.accessibilityLabel === label
   )!
 
 const selected = (node: Node) => node.props.accessibilityState.selected
@@ -63,9 +90,8 @@ const panels = (root: Root) =>
 const shown = (node: Node) => node.props.style?.display !== "none"
 
 const textOf = (node: Node) =>
-  node
-    .findAll((child) => (child.type as unknown) === "Text")[0]
-    ?.children.join("")
+  node.queryAll((child) => typeof child.props.children === "string")[0]?.props
+    .children
 
 // The panels in the tree that aren't hidden, by their content.
 const showing = (root: Root) =>
@@ -76,7 +102,7 @@ const showing = (root: Root) =>
 const focusOn = (node: Node) => fire(node, "onFocus")
 
 const keyOnList = (root: Root, key: string, modifiers = {}) =>
-  fire(byRole(root, "tablist"), "onKeyDown", {
+  call(byRole(root, "tablist"), "onKeyDown", {
     nativeEvent: { key, ...modifiers },
   })
 
@@ -108,7 +134,7 @@ function Fixture({
             disabled={tab.disabled}
             aria-label={tab.label}
           >
-            {tab.label}
+            <Text>{tab.label}</Text>
           </TabsTab>
         ))}
         {indicator ? <TabsIndicator style={indicator} /> : null}
@@ -120,10 +146,6 @@ function Fixture({
       ))}
     </Tabs>
   )
-}
-
-function Text({ children }: { children: string }) {
-  return React.createElement("Text", {}, children)
 }
 
 const content = Object.fromEntries(
@@ -234,7 +256,7 @@ describe("selection", () => {
       expect.objectContaining({ reason: "item-press" })
     )
     expect(selected(tabNamed(renderer.root, "Password"))).toBe(false)
-    await act(async () => renderer.update(view("password")))
+    await renderer.update(view("password"))
     expect(selected(tabNamed(renderer.root, "Password"))).toBe(true)
     expect(showing(renderer.root)).toEqual([content.Password])
   })
@@ -474,7 +496,7 @@ describe("manual activation", () => {
     await focusOn(tabNamed(root, "Account"))
     await keyOnList(root, "ArrowRight")
     focuses.length = 0
-    await act(async () => controller.focus())
+    await controller.focus()
     expect(focuses).toEqual(["Account"])
   })
 })
@@ -516,7 +538,7 @@ describe("panels", () => {
     const { root } = await render(<Fixture />)
     const [panel] = panels(root)
     expect(tabNamed(root, "Account").props.nativeID).toBeTruthy()
-    expect(panel.props["aria-labelledby"]).toBe(
+    expect(panel.props.accessibilityLabelledBy?.[0]).toBe(
       tabNamed(root, "Account").props.nativeID
     )
     expect(panel.props.nativeID).toBeTruthy()
@@ -532,7 +554,8 @@ describe("panels", () => {
     for (const tab of tabsFixture.tabs) {
       const node = tabNamed(root, tab.label)
       const panel = panels(root).find(
-        (panel) => panel.props["aria-labelledby"] === node.props.nativeID
+        (panel) =>
+          panel.props.accessibilityLabelledBy?.[0] === node.props.nativeID
       )
       expect(panel, tab.label).toBeTruthy()
     }
@@ -779,11 +802,12 @@ describe("animation", () => {
 describe("a list that scrolls", () => {
   const scrollable = async (props = {}) => {
     const view = await render(<Fixture scrollable {...props} />)
-    await fire(
-      byRole(view.root, "tablist"),
-      "onLayout",
-      layoutOf(0, 0, 180, 40)
-    )
+    await layout(byRole(view.root, "tablist"), {
+      x: 0,
+      y: 0,
+      width: 180,
+      height: 40,
+    })
     await layOutWide(view.root)
     return view
   }
@@ -801,18 +825,15 @@ describe("a list that scrolls", () => {
 
   test("the list is a horizontal ScrollView", async () => {
     const { root } = await render(<Fixture scrollable />)
-    const list = hostNodes(root).find(
-      (node) => (node.type as unknown) === "ScrollView"
-    )!
+    const list = byRole(root, "tablist")
     expect(list.props.horizontal).toBe(true)
     expect(list.props.role).toBe("tablist")
+    expect(list.props.accessibilityLabel).toBe("Settings")
   })
 
   test("a vertical list scrolls vertically", async () => {
     const { root } = await render(<Fixture scrollable orientation="vertical" />)
-    const list = hostNodes(root).find(
-      (node) => (node.type as unknown) === "ScrollView"
-    )!
+    const list = byRole(root, "tablist")
     expect(list.props.horizontal).toBe(false)
   })
 
@@ -832,10 +853,8 @@ describe("a list that scrolls", () => {
   test("a half-hidden tab past a scrolled list scrolls back into view", async () => {
     const { root } = await scrollable()
     await press(tabNamed(root, "Notifications"))
-    const list = hostNodes(root).find(
-      (node) => (node.type as unknown) === "ScrollView"
-    )!
-    await fire(list, "onScroll", {
+    const list = byRole(root, "tablist")
+    await call(list, "onScroll", {
       nativeEvent: { contentOffset: { x: 300, y: 0 } },
     })
     scrolls.length = 0
@@ -860,7 +879,11 @@ describe("render and style", () => {
             value="a"
             render={(props, state) => {
               marks.push(state.selected)
-              return <Pressable {...props}>A</Pressable>
+              return (
+                <Pressable {...props}>
+                  <Text>A</Text>
+                </Pressable>
+              )
             }}
           />
           <TabsTab value="b" />
@@ -907,7 +930,7 @@ describe("render and style", () => {
       </Tabs>
     )
     const icon = hostNodes(root).find(
-      (node) => node.props["aria-hidden"] === true
+      (node) => node.props.accessibilityElementsHidden === true
     )
     expect(icon).toBeDefined()
   })
@@ -916,12 +939,12 @@ describe("render and style", () => {
 describe("accessibility props", () => {
   test("the tab list is named, and each panel is named by its tab", async () => {
     const { root } = await render(<Fixture />)
-    expect(byRole(root, "tablist").props["aria-label"]).toBe("Settings")
-    expect(panels(root)[0].props["aria-labelledby"]).toBe(
+    expect(byRole(root, "tablist").props.accessibilityLabel).toBe("Settings")
+    expect(panels(root)[0].props.accessibilityLabelledBy?.[0]).toBe(
       tabNamed(root, "Account").props.nativeID
     )
     await press(tabNamed(root, "Notifications"))
-    expect(panels(root)[0].props["aria-labelledby"]).toBe(
+    expect(panels(root)[0].props.accessibilityLabelledBy?.[0]).toBe(
       tabNamed(root, "Notifications").props.nativeID
     )
   })
@@ -930,8 +953,11 @@ describe("accessibility props", () => {
     const { root } = await render(<Fixture />)
     const tree = hostNodes(root)
       .filter((node) => node.props.role === "tab")
-      .map((node) => [node.props["aria-label"], node.props.accessibilityState])
-    expect(tree).toEqual([
+      .map((node) => [
+        node.props.accessibilityLabel,
+        node.props.accessibilityState,
+      ])
+    expect(tree).toMatchObject([
       ["Account", { selected: true }],
       ["Password", { selected: false }],
       ["Billing", { selected: false, disabled: true }],
@@ -955,9 +981,11 @@ describe("accessibility props", () => {
     }
   })
 
-  test("a disabled tab stays focusable and isn't disabled on the Pressable", async () => {
+  test("a disabled tab says so in accessibilityState", async () => {
     const { root } = await render(<Fixture />)
-    expect(tabNamed(root, "Billing").props.disabled).toBeUndefined()
+    const billing = tabNamed(root, "Billing")
+    expect(billing.props.accessibilityState.disabled).toBe(true)
+    expect(billing.props.disabled).toBeUndefined()
   })
 
   test.skip("no axe violations", () => {

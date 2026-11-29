@@ -106,9 +106,14 @@ function TabsList({ scrollable, render, ...props }: ListProps) {
   const offset = React.useRef({ x: 0, y: 0 })
   useReveal(offset)
   const scroll = React.useCallback(
-    (props: Record<string, any>, state: { orientation: string }) => (
+    (
+      { "aria-label": label, ...props }: Record<string, any>,
+      state: { orientation: string }
+    ) => (
+      // ScrollView passes `aria-label` on as it is, and only View turns it into the native prop.
       <ScrollView
         {...props}
+        accessibilityLabel={label}
         horizontal={state.orientation !== "vertical"}
         scrollEventThrottle={16}
         onScroll={(event: any) => {

@@ -1,10 +1,6 @@
-// Runs `notify` for the value a key left and the one it took, for an array,
-// for every value that may have joined or left it, and for a plain object,
-// for the name of every entry added, removed or changed. A null or undefined
-// array or record is an empty one. Arrays mostly change by a value or two in
-// place, like a tab panel mounting, so their common start and end are
-// skipped, and every value between is notified. One that only moved, or
-// that's there twice, costs a spare run.
+// Runs `notify` for each value a key left or took, or each entry name that
+// changed. Arrays skip their common start and end, since they mostly change
+// by a value or two. A value that only moved costs a spare run.
 function eachMoved(
   before: unknown,
   after: unknown,
