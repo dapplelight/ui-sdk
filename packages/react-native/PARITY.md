@@ -460,6 +460,32 @@ Beyond the spec: the app's own props like `testID` reach the host.
 
 Counts: 25 spec cases, 10 pass, 2 partial, 13 skip, 0 fail. 16 tests in `test/progress.test.tsx`, 12 pass, and 4 skipped with a reason.
 
+## Meter: `tests/specs/meter*.spec.ts`
+
+| Spec case                                                            | Result  | Native test or reason                                                                                                       |
+| -------------------------------------------------------------------- | ------- | --------------------------------------------------------------------------------------------------------------------------- |
+| **meter.spec.ts**                                                    |         |                                                                                                                             |
+| a meter is named by its label and reads its value                    | pass    | same title. `aria-value*` reach the host as `accessibilityValue` and the label as `accessibilityLabelledBy`                 |
+| the value part shows the formatted value                             | pass    | same title                                                                                                                  |
+| the indicator is as wide as the value                                | partial | The indicator's width is an inline CSS string, which a native host drops. The test reads `percent` from the indicator state |
+| a new value updates the meter                                        | pass    | same title                                                                                                                  |
+| min and max set where the value sits                                 | pass    | same title, with the indicator's `percent` for the width                                                                    |
+| a unit format reads the value itself                                 | pass    | same title                                                                                                                  |
+| a value label replaces the formatted value for screen readers        | pass    | same title                                                                                                                  |
+| a value above the maximum reads as the maximum and fills the track   | pass    | same title, with `percent` 100                                                                                              |
+| **other meter files**                                                |         |                                                                                                                             |
+| meter.enhancements: where its value sits as a CSS variable           | skip    | No CSS variables on native. `percent` in the state is the way to read it                                                    |
+| meter.render: render functions receive the meter's state             | pass    | same title, through a function child                                                                                        |
+| meter.render: a meter rendered as a section keeps its role and value | skip    | There is no element to swap for                                                                                             |
+| meter.rtl: the indicator starts at the right edge of the track       | skip    | Layout direction is the platform's                                                                                          |
+| meter.a11y: 2 axe audits                                             | skip    | axe reads a DOM                                                                                                             |
+| meter.a11y: accessibility tree                                       | partial | The first case asserts the role, name and value of a meter                                                                  |
+| meter.a11y: dev warning for a meter with no name                     | skip    | It adds elements through the DOM                                                                                            |
+| meter.sr: announcements                                              | skip    | It drives a screen reader on a page                                                                                         |
+| meter.ssr: hydration                                                 | skip    | There is no server rendering                                                                                                |
+
+Counts: 18 spec cases, 8 pass, 2 partial, 8 skip, 0 fail. 15 tests in `test/meter.test.tsx`, 9 pass, and 6 skipped with a reason.
+
 ## Hardware keys on a device
 
 The parts take `onKeyDown` and `onKeyUp`, the only key props React Native 0.86 has on `View` and `Pressable`. It has no `keyDownEvents`: that prop belongs to the macOS and Windows forks. The tests send those events directly, so they pass whether or not a device delivers any.
@@ -521,7 +547,7 @@ Statuses: done, next (maps directly, copy Switch), needs native design (an open 
 | listbox           | next                                          |
 | menu              | done                                          |
 | menubar           | needs native design (hover, desktop only)     |
-| meter             | next                                          |
+| meter             | done                                          |
 | navigation-menu   | needs native design (hover, popup)            |
 | number-input      | needs native design (TextInput, pointer lock) |
 | otp-input         | needs native design (TextInput)               |
