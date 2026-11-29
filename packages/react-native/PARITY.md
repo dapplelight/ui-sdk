@@ -428,6 +428,38 @@ Beyond the spec: a decorative separator leaves the accessibility tree (`role="no
 
 Counts: 3 spec cases, 1 pass, 2 partial, 0 skip, 0 fail. 5 tests in `test/separator.test.tsx`, 5 pass.
 
+## Progress: `tests/specs/progress*.spec.ts`
+
+| Spec case                                                                                 | Result  | Native test or reason                                                                                                       |
+| ----------------------------------------------------------------------------------------- | ------- | --------------------------------------------------------------------------------------------------------------------------- |
+| **progress.spec.ts**                                                                      |         |                                                                                                                             |
+| a progress bar is named by its label and reads its value                                  | pass    | same title. `aria-value*` reach the host as `accessibilityValue` and the label as `accessibilityLabelledBy`                 |
+| the value part shows the formatted value                                                  | pass    | same title                                                                                                                  |
+| the indicator is as wide as the value                                                     | partial | The indicator's width is an inline CSS string, which a native host drops. The test reads `percent` from the indicator state |
+| a new value updates the bar                                                               | pass    | same title                                                                                                                  |
+| every part says whether the task is under way, done, or unknown                           | pass    | same title. `data-*` has no native form, so the test reads `status` from each part's state                                  |
+| an indeterminate bar has no value                                                         | pass    | same title                                                                                                                  |
+| a unit format reads the value itself                                                      | pass    | same title                                                                                                                  |
+| a value label replaces the formatted value for screen readers                             | pass    | same title                                                                                                                  |
+| a value above the maximum reads as the maximum                                            | pass    | same title                                                                                                                  |
+| **other progress files**                                                                  |         |                                                                                                                             |
+| progress.enhancements: an indeterminate bar announces no text of its own                  | pass    | same title                                                                                                                  |
+| progress.enhancements: the bar exposes how full it is as a CSS variable                   | skip    | No CSS variables on native. `percent` in the state is the way to read it                                                    |
+| progress.render: render functions receive the progress bar's state                        | pass    | same title, through a function child                                                                                        |
+| progress.render: a progress bar rendered as a section keeps its role and value            | skip    | There is no element to swap for                                                                                             |
+| progress.render: an avatar's fallback and the OTP slots (2 cases)                         | skip    | They test Avatar and OTP Input, which have no native component yet                                                          |
+| progress.rtl: the indicator starts at the right edge of the track                         | skip    | Layout direction is the platform's                                                                                          |
+| progress.a11y: 2 axe audits                                                               | skip    | axe reads a DOM                                                                                                             |
+| progress.a11y: accessibility tree                                                         | partial | The first case asserts the role, name and value of a bar                                                                    |
+| progress.a11y: dev warning for a bar with no name, and web component properties (2 cases) | skip    | They add elements through the DOM and test web components                                                                   |
+| progress.kitchen-sink: every variant renders its value                                    | skip    | The kitchen sink is a web page                                                                                              |
+| progress.sr: announcements (2 cases)                                                      | skip    | It drives a screen reader on a page                                                                                         |
+| progress.ssr: hydration                                                                   | skip    | There is no server rendering                                                                                                |
+
+Beyond the spec: the app's own props like `testID` reach the host.
+
+Counts: 25 spec cases, 10 pass, 2 partial, 13 skip, 0 fail. 16 tests in `test/progress.test.tsx`, 12 pass, and 4 skipped with a reason.
+
 ## Hardware keys on a device
 
 The parts take `onKeyDown` and `onKeyUp`, the only key props React Native 0.86 has on `View` and `Pressable`. It has no `keyDownEvents`: that prop belongs to the macOS and Windows forks. The tests send those events directly, so they pass whether or not a device delivers any.
@@ -496,7 +528,7 @@ Statuses: done, next (maps directly, copy Switch), needs native design (an open 
 | pagination        | next                                          |
 | password-input    | needs native design (TextInput)               |
 | popover           | next (renders in PopupHost, copy Menu)        |
-| progress          | next                                          |
+| progress          | done                                          |
 | radio             | next                                          |
 | rating            | next                                          |
 | resizable         | needs native design (pointer drag)            |

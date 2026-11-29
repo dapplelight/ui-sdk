@@ -19,6 +19,7 @@ Import each component from its own entry.
 - `Toggle`, `ToggleIcon` and `ToggleGroup` from `@ui-sdk/react-native/toggle`
 - `Menu` and its parts from `@ui-sdk/react-native/menu`
 - `Separator` from `@ui-sdk/react-native/separator`
+- `Progress`, `ProgressTrack`, `ProgressIndicator`, `ProgressLabel` and `ProgressValue` from `@ui-sdk/react-native/progress`
 
 ```tsx
 import { Text } from "react-native"

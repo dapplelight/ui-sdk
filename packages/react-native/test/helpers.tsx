@@ -14,6 +14,14 @@ async function render(element: React.ReactElement) {
 
 const hostNodes = (root: TestInstance) => root.queryAll(() => true)
 
+const textOf = (node: TestInstance) =>
+  node
+    .queryAll(() => true)
+    .flatMap((child) =>
+      typeof child.props.children === "string" ? [child.props.children] : []
+    )
+    .join("")
+
 const byRole = (root: TestInstance, role: string) =>
   hostNodes(root).find((node) => node.props.role === role)!
 
@@ -55,4 +63,5 @@ export {
   press,
   pressKey,
   render,
+  textOf,
 }
