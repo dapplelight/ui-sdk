@@ -27,8 +27,15 @@ declare module "react-native" {
     onKeyDown?: (event: unknown) => void
     onKeyUp?: (event: unknown) => void
   }
+  type ScrollViewProps = ViewProps & {
+    horizontal?: boolean
+    onScroll?: (event: unknown) => void
+    scrollEventThrottle?: number
+    onLayout?: (event: unknown) => void
+  }
+  const ScrollView: React.ComponentType<ScrollViewProps>
   const View: React.ComponentType<ViewProps>
   const Pressable: React.ComponentType<PressableProps>
   const Text: React.ComponentType<ViewProps>
-  export { Pressable, Text, View }
+  export { Pressable, ScrollView, Text, View }
 }

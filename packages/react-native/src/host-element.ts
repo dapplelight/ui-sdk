@@ -10,6 +10,7 @@ type HostElement = ReturnType<typeof createHostElement>
 type Host = {
   focus?: () => void
   blur?: () => void
+  scrollTo?: (options: { x?: number; y?: number; animated?: boolean }) => void
 }
 
 // Core checks what an element is with `instanceof`, which throws where the
@@ -36,6 +37,16 @@ const hostDocument = {
   documentElement: null,
   defaultView: null,
   getElementById: () => null,
+}
+
+// Whoever shows something laid out, like an indicator, hears every host's layout.
+const layoutListeners = new Set<(element: object) => void>()
+
+function onLayout(listener: (element: object) => void) {
+  layoutListeners.add(listener)
+  return () => {
+    layoutListeners.delete(listener)
+  }
 }
 
 // Hosts have no document order, so it is the order they first attached in.
@@ -65,10 +76,19 @@ function createHostElement() {
       if (next && !order) {
         order = ++attached
       }
+      if (!next && hostDocument.activeElement === element) {
+        hostDocument.activeElement = null
+      }
     },
     setLayout(next: Layout) {
       layout = next
+      layoutListeners.forEach((listener) => listener(element))
     },
+    // Scrolling is the host's own, so core finds nothing to scroll.
+    scrollWidth: 0,
+    clientWidth: 0,
+    scrollHeight: 0,
+    clientHeight: 0,
     getBoundingClientRect: () => ({
       ...layout,
       left: layout.x,
@@ -124,6 +144,16 @@ function createHostElement() {
       }
       component?.blur?.()
     },
+    toggleAttribute(name: string, force?: boolean) {
+      if (force ?? !attributes.has(name)) {
+        element.setAttribute(name, "")
+      } else {
+        element.removeAttribute(name)
+      }
+    },
+    getAnimations: () => [],
+    querySelector: () => null,
+    querySelectorAll: () => [],
     contains: (other: unknown) => other === element,
     closest: (selector: string) =>
       selector === "[hidden]" && attributes.has("hidden") ? element : null,
@@ -132,4 +162,10 @@ function createHostElement() {
   return element
 }
 
-export { createHostElement, type Host, type HostElement, hostDocument }
+export {
+  createHostElement,
+  type Host,
+  type HostElement,
+  hostDocument,
+  onLayout,
+}

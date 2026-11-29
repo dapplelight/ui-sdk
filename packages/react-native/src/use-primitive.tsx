@@ -481,7 +481,12 @@ function elementProps(
     }
     const handler = partEvents[type as keyof typeof partEvents]!
     handlers[prop] = (event) => {
-      const own = toEvent(type, event?.nativeEvent ?? event, hostOf(part))
+      // A key goes to the element with focus, which may be a part inside this one.
+      const target =
+        type in sourceOf
+          ? (hostDocument.activeElement ?? hostOf(part))
+          : hostOf(part)
+      const own = toEvent(type, event?.nativeEvent ?? event, target as object)
       withSource(sourceOf[type] ?? "touch", () => handler(own))
       if (own.defaultPrevented) {
         event?.preventDefault?.()

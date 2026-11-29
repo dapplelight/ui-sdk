@@ -24,7 +24,8 @@
   "bugs": "https://github.com/vercel-labs/ui/issues",
   "exports": {
     "./primitive": "./src/primitive.ts",
-    "./switch": "./src/switch.tsx"
+    "./switch": "./src/switch.tsx",
+    "./tabs": "./src/tabs.tsx"
   },
   "sideEffects": false,
   "files": [
@@ -39,6 +40,10 @@
       "./switch": {
         "types": "./dist/switch.d.ts",
         "default": "./dist/switch.js"
+      },
+      "./tabs": {
+        "types": "./dist/tabs.d.ts",
+        "default": "./dist/tabs.js"
       },
       "./package.json": "./package.json"
     }
