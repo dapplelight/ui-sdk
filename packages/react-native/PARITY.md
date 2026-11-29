@@ -824,6 +824,54 @@ Beyond the spec: a segmented control has the radiogroup role.
 
 Counts: 23 spec cases, 11 pass, 3 partial, 9 skip, 0 fail. 24 tests in `test/segmented-control.test.tsx`, 15 pass and 9 skipped with a reason.
 
+## Toolbar: `tests/specs/toolbar*.spec.ts`
+
+Done for buttons, groups, separators and toggles. `Toolbar` is a `View` with the toolbar role, and `ToolbarButton` a `Pressable`. A `Toggle` or `ToggleGroup` inside a Toolbar joins it, through `useToolbarScope` in `src/toolbar-context.ts`: `src/toggle.tsx` passes core's `toolbar` option, as the React adapter does. There is no `ToolbarLink` (native has no links) or `ToolbarInput` (it waits for a native text input).
+
+Keys reach the toolbar's root with the focused item as the event target, as they bubble to it on a device. The tests send them to the root.
+
+| Spec case                                                                                    | Result  | Native test or reason                                                                                           |
+| -------------------------------------------------------------------------------------------- | ------- | --------------------------------------------------------------------------------------------------------------- |
+| **toolbar.spec.ts**                                                                          |         |                                                                                                                 |
+| the toolbar is named and has a horizontal orientation                                        | partial | Role and label are asserted. `aria-orientation` is dropped, so the test reads `orientation` from the state      |
+| Tab lands on the first item, and Tab again leaves the toolbar                                | partial | Asserts only that the first item alone is `focusable`. The OS owns focus order                                  |
+| Shift+Tab from after the toolbar lands on its tab stop                                       | skip    | The OS owns focus order                                                                                         |
+| ArrowRight moves through every item, into toggle groups and out of fields                    | pass    | `ArrowRight moves through every item, into toggle groups`, without the fields                                   |
+| ArrowRight on the last item wraps to the first, and ArrowLeft back                           | pass    | same title                                                                                                      |
+| arrow keys never press a toggle, and Space and Enter do                                      | pass    | same title                                                                                                      |
+| Tab comes back to the item focused last                                                      | skip    | Core moves the tab stop with a write to the element, which a native host doesn't render, as for Toggle          |
+| a toggle group in the toolbar is no tab stop of its own                                      | pass    | same title, through `focusable`                                                                                 |
+| a disabled button stays reachable, says it's disabled and does nothing                       | pass    | same title                                                                                                      |
+| a button runs its action when pressed                                                        | pass    | same title                                                                                                      |
+| a menu trigger rendered through a button opens with ArrowDown, and arrows still move past it | skip    | Not ported: Menu inside a toolbar button                                                                        |
+| choosing from a menu in the toolbar returns focus to its trigger                             | skip    | Same                                                                                                            |
+| a text field keeps Home and End for its caret                                                | skip    | No text input                                                                                                   |
+| Up and Down step a number field in the toolbar                                               | skip    | No text input                                                                                                   |
+| separators run across the toolbar                                                            | partial | The separator role and `orientation` from the state. `aria-orientation` is dropped                              |
+| a group of buttons is named                                                                  | pass    | same title: role `group` with its label                                                                         |
+| a link in the toolbar follows its href with Enter                                            | skip    | There are no links on native                                                                                    |
+| vertical: ArrowDown and ArrowUp move between items, and Left and Right don't                 | pass    | same title                                                                                                      |
+| vertical: separators run across a vertical toolbar                                           | partial | `orientation` from the state                                                                                    |
+| with loop off, arrows stop at the ends                                                       | pass    | same title                                                                                                      |
+| a disabled toolbar keeps one tab stop, and every item says it's disabled                     | partial | Same title, without the link                                                                                    |
+| disabled groups: toggles and toggle groups in a disabled group are disabled                  | pass    | same title                                                                                                      |
+| disabled groups: a link in a disabled group is disabled, and follows its href once enabled   | skip    | There are no links on native                                                                                    |
+| disabled groups: enabling a group enables the toggles and buttons in it                      | pass    | same title                                                                                                      |
+| a toolbar button that renders a toggle is one item and one tab stop                          | skip    | Not ported                                                                                                      |
+| **toolbar.enhancements.spec.ts**                                                             |         |                                                                                                                 |
+| Home and End go to the first and last items                                                  | pass    | same title                                                                                                      |
+| one arrow press moves through a text field each way, and the other way edits it              | skip    | No text input                                                                                                   |
+| a controller focuses the toolbar's tab stop from anywhere                                    | partial | `controller.focus()` focuses the tab stop. It stays on the first item, since the tab stop doesn't move natively |
+| **other toolbar files**                                                                      |         |                                                                                                                 |
+| toolbar.counts: arrow keys do no work that grows with the item count                         | skip    | It counts DOM reads                                                                                             |
+| toolbar.render (5 cases)                                                                     | skip    | A span, a link, a class name or a rule, which a native host has none of                                         |
+| toolbar.rtl (2 cases)                                                                        | skip    | Core's `isRTL(el)` reads `getComputedStyle`. Needs the direction seam the Tabs section names                    |
+| toolbar.a11y: five axe audits, accessibility tree, checkPattern (7 cases)                    | skip    | They read a DOM                                                                                                 |
+| toolbar.sr: announcements                                                                    | skip    | It drives a screen reader on a page                                                                             |
+| toolbar.ssr (2 cases)                                                                        | skip    | There is no server rendering                                                                                    |
+
+Counts: 46 spec cases, 12 pass, 6 partial, 28 skip, 0 fail. 46 tests in `test/toolbar.test.tsx`, 18 pass and 28 skipped with a reason.
+
 ## Hardware keys on a device
 
 The parts take `onKeyDown` and `onKeyUp`, the only key props React Native 0.86 has on `View` and `Pressable`. It has no `keyDownEvents`: that prop belongs to the macOS and Windows forks. The tests send those events directly, so they pass whether or not a device delivers any.
@@ -907,7 +955,7 @@ Statuses: done, next (maps directly, copy Switch), needs native design (an open 
 | toast             | needs native design (portal, host)            |
 | toggle            | done                                          |
 | token-input       | needs native design (TextInput)               |
-| toolbar           | next                                          |
+| toolbar           | done                                          |
 | tooltip           | needs native design (no hover)                |
 | tree              | next                                          |
 | trigger-menu      | needs native design (popup)                   |

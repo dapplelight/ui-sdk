@@ -29,6 +29,7 @@ Import each component from its own entry.
 - `Field`, `FieldLabel`, `FieldDescription`, `FieldError`, `FieldSet`, `FieldLegend`, `FieldGroup` and `useFieldControl` (no `FieldControl`) from from `@ui-sdk/react-native/field`
 - `Avatar`, `AvatarImage` and `AvatarFallback` from from `@ui-sdk/react-native/avatar`
 - `SegmentedControl`, `SegmentedControlItem` and `SegmentedControlIndicator` from from `@ui-sdk/react-native/segmented-control`
+- `Toolbar`, `ToolbarButton`, `ToolbarGroup` and `ToolbarSeparator` (no link or input) from from `@ui-sdk/react-native/toolbar`
 
 ```tsx
 import { Text } from "react-native"

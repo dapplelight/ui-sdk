@@ -41,7 +41,8 @@
     "./separator": "./src/separator.tsx",
     "./switch": "./src/switch.tsx",
     "./tabs": "./src/tabs.tsx",
-    "./toggle": "./src/toggle.tsx"
+    "./toggle": "./src/toggle.tsx",
+    "./toolbar": "./src/toolbar.tsx"
   },
   "sideEffects": false,
   "files": [
@@ -124,6 +125,10 @@
       "./toggle": {
         "types": "./dist/toggle.d.ts",
         "default": "./dist/toggle.js"
+      },
+      "./toolbar": {
+        "types": "./dist/toolbar.d.ts",
+        "default": "./dist/toolbar.js"
       },
       "./package.json": "./package.json"
     }

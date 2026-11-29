@@ -7,6 +7,7 @@ import {
 } from "@ui-sdk/core/toggle"
 import * as React from "react"
 import { Pressable, View } from "react-native"
+import { useToolbarScope } from "./toolbar-context"
 import {
   createParts,
   reading,
@@ -29,10 +30,12 @@ const ToggleGroupContext = React.createContext<PrimitiveHandle<
  */
 function Toggle(props: React.ComponentProps<typeof parts.Root>) {
   const group = React.useContext(ToggleGroupContext)
+  const toolbar = useToolbarScope()
   return (
     <parts.Root
       {...props}
       group={group ? reading(group, () => group.api) : undefined}
+      toolbar={toolbar}
     />
   )
 }
@@ -65,6 +68,7 @@ function ToggleGroup<T extends string = string>({
     PartProps<typeof View, ToggleGroupState<T>>,
     "defaultValue" | "onChange" | "onSelect"
   >) {
+  const toolbar = useToolbarScope()
   const group = usePrimitive(toggleGroup, {
     value,
     defaultValue,
@@ -76,6 +80,7 @@ function ToggleGroup<T extends string = string>({
     loop,
     controller: controller as ToggleGroupController | undefined,
     debug,
+    toolbar,
   })
   // The state holds only values of type `T`, which the primitive types as strings.
   return (
