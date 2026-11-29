@@ -1371,7 +1371,8 @@ function createPopupLayer<
     if (driver.tree) {
       cleanups.push(guardFrames(el, () => tabMode() === "trap"))
     }
-    if (behavior.closeWatcher) {
+    // Without a DOM, the system's back is for whatever is on top.
+    if (behavior.closeWatcher || !driver.tree) {
       const stop = driver.back?.((event) =>
         options.close("back", { event, focus: true })
       )

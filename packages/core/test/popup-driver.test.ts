@@ -60,12 +60,12 @@ const driver: PopupDriver = {
   },
 }
 
-function popup(trigger: Host) {
+function popup(trigger: Host, closeWatcher = true) {
   const store = createStore({ open: false, mounted: false }, [])
   const closed: string[] = []
   const layer = createPopupLayer({
     preset: "menu",
-    closeWatcher: true,
+    closeWatcher,
     store,
     trigger: () => trigger as unknown as HTMLElement,
     close: (reason) => {
@@ -133,6 +133,15 @@ test("escape and back close only the top layer", () => {
   backs.at(-1)?.(new Event("close"))
   expect(a.closed).toEqual(["back"])
   expect(activeLayers()).toHaveLength(0)
+})
+
+test("the system's back closes a popup on a driver with no DOM, whatever its preset says", () => {
+  backs.length = 0
+  const a = popup(new Host(), false)
+  a.store.set({ open: true })
+  expect(backs).toHaveLength(1)
+  backs[0](new Event("close"))
+  expect(a.closed).toEqual(["back"])
 })
 
 test("focus moves into the popup and returns to what had it", () => {
