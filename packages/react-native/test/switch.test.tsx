@@ -175,3 +175,12 @@ test("a press reports touch and a key reports keyboard", async () => {
   await pressKey(byRole(root, "switch"), " ")
   expect(sources).toEqual(["touch", "keyboard"])
 })
+
+test("Pressable props like hitSlop reach the host", async () => {
+  const hitSlop = { top: 8, bottom: 8, left: 8, right: 8 }
+  const { root } = await render(
+    <Switch aria-label="Slop" hitSlop={hitSlop} testID="slop" />
+  )
+  expect(byRole(root, "switch").props.hitSlop).toEqual(hitSlop)
+  expect(byRole(root, "switch").props.testID).toBe("slop")
+})
