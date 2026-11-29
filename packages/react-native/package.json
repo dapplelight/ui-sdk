@@ -38,6 +38,7 @@
     "./primitive": "./src/primitive.ts",
     "./progress": "./src/progress.tsx",
     "./radio": "./src/radio.tsx",
+    "./rating": "./src/rating.tsx",
     "./segmented-control": "./src/segmented-control.tsx",
     "./separator": "./src/separator.tsx",
     "./switch": "./src/switch.tsx",
@@ -110,6 +111,10 @@
       "./radio": {
         "types": "./dist/radio.d.ts",
         "default": "./dist/radio.js"
+      },
+      "./rating": {
+        "types": "./dist/rating.d.ts",
+        "default": "./dist/rating.js"
       },
       "./segmented-control": {
         "types": "./dist/segmented-control.d.ts",

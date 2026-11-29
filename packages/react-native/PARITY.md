@@ -935,6 +935,36 @@ Beyond the spec: `disabled` ignores every press.
 
 Counts: 50 spec cases, 17 pass, 11 partial, 22 skip, 0 fail. 47 tests in `test/pagination.test.tsx`, 25 pass and 22 skipped with a reason.
 
+## Rating: `tests/specs/rating*.spec.ts`
+
+Done. `Rating` is a `View` with the radiogroup role (`img` when read-only), `RatingItem` a `View` for each star, and each score's radio a `Pressable` laid over the star by percentages of its width. Put the icon inside `RatingItem` and draw it from the state's `fill`. It keeps its score in state with no hidden input, so `name`, `form` and `required` are accepted and ignored, and it does not join a `Field`.
+
+| Spec case                                                                    | Result  | Native test or reason                                                                                                                               |
+| ---------------------------------------------------------------------------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **rating.spec.ts**                                                           |         |                                                                                                                                                     |
+| the default score is checked, and the stars up to it are full                | pass    | same title. `--rating-fill` has no native form, so the test reads `fill` from the item's state through its render function                          |
+| clicking a star checks it and says why                                       | pass    | `pressing a star checks it and says why`, reason `item-press`                                                                                       |
+| a half star fills half of its star                                           | pass    | same title                                                                                                                                          |
+| clicking the checked star clears a deselectable rating, and only that one    | pass    | `pressing the checked star clears a deselectable rating, and only that one`                                                                         |
+| a change can be cancelled                                                    | pass    | same title                                                                                                                                          |
+| a controller sets the score                                                  | pass    | same title                                                                                                                                          |
+| a pointer over a star previews its score, and leaving shows the score again  | skip    | No hover on a touch screen. Core's `pointermove` preview never fires                                                                                |
+| Tab lands on the checked star, and the next Tab leaves                       | partial | `the checked star is the only tab stop` asserts only that the checked star alone is `focusable`. The OS owns Tab                                    |
+| arrow keys change the score by a step, and stop at the ends                  | pass    | same title, reason `list-navigation`. Focus is read from the host's `focus()` calls                                                                 |
+| Space on the checked star clears a deselectable rating                       | pass    | same title                                                                                                                                          |
+| a read-only rating is one image, named by its label, that shows any score    | pass    | same title. The root is `role="img"` and each item's `fill` is read from its state                                                                  |
+| a read-only rating holds nothing focusable, as an image must                 | partial | `a read-only rating holds nothing focusable, and ignores presses`: the radios are not `focusable` and are hidden from accessibility. axe is skipped |
+| each score submits under its rating's name                                   | skip    | There is no form and no hidden input. `name` is accepted and ignored                                                                                |
+| a form reset returns to the default score                                    | skip    | There is no form                                                                                                                                    |
+| a disabled rating submits nothing, and its stars can't be focused or checked | partial | `a disabled rating says so, and its stars can't be focused or checked`. Nothing submits                                                             |
+| **rating.ssr.spec.ts**                                                       |         |                                                                                                                                                     |
+| a rating hydrates without mismatches                                         | skip    | There is no server rendering                                                                                                                        |
+| the server renders each score and how full each star is                      | skip    | There is no server rendering                                                                                                                        |
+
+Beyond the spec: one radio per step with its score as the name, the radios' layout over the icon, and a `RatingItem` outside a `Rating` throwing.
+
+Counts: 17 spec cases, 9 pass, 3 partial, 5 skip, 0 fail. 20 tests in `test/rating.test.tsx`, 15 pass and 5 skipped with a reason.
+
 ## Hardware keys on a device
 
 The parts take `onKeyDown` and `onKeyUp`, the only key props React Native 0.86 has on `View` and `Pressable`. It has no `keyDownEvents`: that prop belongs to the macOS and Windows forks. The tests send those events directly, so they pass whether or not a device delivers any.
@@ -1005,7 +1035,7 @@ Statuses: done, next (maps directly, copy Switch), needs native design (an open 
 | popover           | done                                          |
 | progress          | done                                          |
 | radio             | done                                          |
-| rating            | next                                          |
+| rating            | done                                          |
 | resizable         | needs native design (pointer drag)            |
 | scroll-area       | needs native design (wraps ScrollView)        |
 | segmented-control | done                                          |
