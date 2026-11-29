@@ -522,6 +522,65 @@ Counts: 31 spec cases, 12 pass, 5 partial, 14 skip, 0 fail. 25 tests in `test/ra
 
 The host's stand-in document (`src/host-element.ts`) now takes `addEventListener` and `removeEventListener` and ignores them, since the group's bind listens for a pointer press on the document.
 
+## Accordion: `tests/specs/accordion*.spec.ts`
+
+| Spec case                                                                       | Result  | Native test or reason                                                                                                  |
+| ------------------------------------------------------------------------------- | ------- | ---------------------------------------------------------------------------------------------------------------------- |
+| **accordion.spec.ts**                                                           |         |                                                                                                                        |
+| the default item is expanded and shows its panel                                | pass    | same title. Expanded is `accessibilityState.expanded`                                                                  |
+| clicking a collapsed trigger expands it and collapses the open one              | pass    | same title                                                                                                             |
+| clicking an expanded trigger collapses it                                       | pass    | same title                                                                                                             |
+| clicking a disabled trigger does nothing                                        | pass    | same title                                                                                                             |
+| a change can be canceled                                                        | pass    | same title                                                                                                             |
+| without a default value, every item starts collapsed                            | pass    | same title                                                                                                             |
+| a default value can expand several items                                        | pass    | same title                                                                                                             |
+| items expand and collapse independently                                         | pass    | same title                                                                                                             |
+| every item can be expanded at once                                              | pass    | same title                                                                                                             |
+| a disabled item's trigger is marked disabled and stays focusable                | pass    | same title. `data-disabled` has no native form                                                                         |
+| a disabled accordion disables every trigger                                     | pass    | same title                                                                                                             |
+| Tab moves through every trigger in order, disabled ones included                | skip    | The OS owns focus order                                                                                                |
+| Enter and Space toggle the focused trigger's panel (one declared test)          | pass    | `Enter toggles the focused trigger's panel` and `Space toggles ...`                                                    |
+| Enter on a disabled trigger does nothing                                        | pass    | same title                                                                                                             |
+| Tab moves from an expanded trigger into its panel                               | skip    | The OS owns focus order                                                                                                |
+| keys pressed in quick succession are never lost                                 | pass    | same title, inside one `act`                                                                                           |
+| arrow keys leave focus where it is                                              | partial | Asserts no host was asked to focus. Whether the OS moves focus is not testable                                         |
+| each trigger sits in a heading                                                  | partial | A native host has no heading element, so `AccordionHeader` sets `role="heading"`. The level is dropped                 |
+| the trigger controls its panel, and the panel is labelled by its trigger        | partial | `aria-controls` is dropped. The panel's `accessibilityLabelledBy` is the trigger's `nativeID`                          |
+| collapsed panels leave the page by default                                      | pass    | `collapsed panels leave the tree by default`                                                                           |
+| with keepMounted, collapsed panels stay in the page, hidden                     | pass    | `with keepMounted, collapsed panels stay in the tree, hidden`, hidden with `display: none`                             |
+| with keepMounted, a class that sets display doesn't show collapsed panels       | partial | There are no classes. The test asserts `display: none` stays on a hidden panel when the app renders it as its own view |
+| with hiddenUntilFound, collapsed panels stay findable                           | skip    | Find in page is a browser feature                                                                                      |
+| finding text in a collapsed panel expands it                                    | skip    | Find in page is a browser feature                                                                                      |
+| following a link into a collapsed panel expands it                              | skip    | There are no fragment links                                                                                            |
+| the browser's own find expands a collapsed panel                                | skip    | Find in page is a browser feature                                                                                      |
+| an opening panel animates its height from zero to its content                   | skip    | Collapsible's problem, shared: core animates height through CSS variables on the DOM, so the panel opens at once       |
+| a collapsing panel stays mounted while it animates out                          | skip    | Nothing animates, so the panel leaves at once                                                                          |
+| an initially open panel does not animate                                        | skip    | Nothing animates                                                                                                       |
+| content that grows while open is shown in full                                  | skip    | There is no panel height to fix                                                                                        |
+| with reduced motion, a panel opens at once                                      | skip    | Panels always open at once                                                                                             |
+| switching items quickly while panels animate leaves one panel                   | pass    | same title                                                                                                             |
+| **other accordion files**                                                       |         |                                                                                                                        |
+| accordion.enhancements: with collapsible off, the open trigger is disabled      | pass    | same title                                                                                                             |
+| accordion.enhancements: a controller expands and collapses items                | pass    | same title                                                                                                             |
+| accordion.enhancements: closing a panel that holds focus focuses its trigger    | skip    | An app view inside the panel isn't in core's host tree, and the test saw no focus move. Open question                  |
+| accordion.enhancements: canceled find in page, infinite exit animation (2)      | skip    | Find in page and exit animations are browser features                                                                  |
+| accordion.enhancements: onOpenChangeComplete runs once the panel has animated   | skip    | Completion waits on the panel's height animation, which doesn't run natively                                           |
+| accordion.enhancements: find in page opens a panel at once                      | skip    | Find in page is a browser feature                                                                                      |
+| accordion.render: a trigger rendered as another element still toggles by key    | pass    | same title                                                                                                             |
+| accordion.render: render functions receive the part's state and the item index  | pass    | `render functions receive the part's state` and `... the item's index`                                                 |
+| accordion.render: header level, panel element, class names, data attributes (5) | skip    | They need elements, classes or `data-*`, which a native host has none of                                               |
+| accordion.a11y: the panel is named by its trigger                               | pass    | `the panel is labelled by its trigger`                                                                                 |
+| accordion.a11y: accessibility tree                                              | partial | The heading, labelling and expanded cases assert roles and state                                                       |
+| accordion.a11y: 7 axe audits and checkPattern                                   | skip    | axe and `checkPattern` read a DOM                                                                                      |
+| accordion.counts (3 cases)                                                      | skip    | They count DOM work in a long accordion. Not ported                                                                    |
+| accordion.rtl (3 cases)                                                         | skip    | A native host has no `dir`                                                                                             |
+| accordion.kitchen-sink, accordion.sr (2 cases)                                  | skip    | A web page and a screen reader on a page                                                                               |
+| accordion.ssr (4 cases)                                                         | skip    | There is no server rendering                                                                                           |
+
+Counts: 69 spec cases, 23 pass, 5 partial, 41 skip, 0 fail. 34 tests in `test/accordion.test.tsx`, 27 pass, and 7 skipped with a reason.
+
+The panel is the same problem as Collapsible's: core's panel binding writes `--accordion-panel-height` and `--accordion-panel-width` through the DOM and waits on `getAnimations()`, so it never gets a ref to run on. `AccordionPanel` renders a plain `View` with the same `PanelView` Collapsible uses, and a panel opens and closes at once.
+
 ## Hardware keys on a device
 
 The parts take `onKeyDown` and `onKeyUp`, the only key props React Native 0.86 has on `View` and `Pressable`. It has no `keyDownEvents`: that prop belongs to the macOS and Windows forks. The tests send those events directly, so they pass whether or not a device delivers any.
@@ -559,7 +618,7 @@ Statuses: done, next (maps directly, copy Switch), needs native design (an open 
 
 | Component         | Status                                        |
 | ----------------- | --------------------------------------------- |
-| accordion         | next                                          |
+| accordion         | done                                          |
 | autocomplete      | needs native design (popup)                   |
 | avatar            | next                                          |
 | button            | next                                          |

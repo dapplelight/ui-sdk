@@ -23,6 +23,7 @@
   },
   "bugs": "https://github.com/vercel-labs/ui/issues",
   "exports": {
+    "./accordion": "./src/accordion.tsx",
     "./checkbox": "./src/checkbox.tsx",
     "./collapsible": "./src/collapsible.tsx",
     "./menu": "./src/menu.tsx",
@@ -42,6 +43,10 @@
   ],
   "publishConfig": {
     "exports": {
+      "./accordion": {
+        "types": "./dist/accordion.d.ts",
+        "default": "./dist/accordion.js"
+      },
       "./checkbox": {
         "types": "./dist/checkbox.d.ts",
         "default": "./dist/checkbox.js"
