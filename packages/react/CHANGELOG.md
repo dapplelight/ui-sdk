@@ -1,5 +1,14 @@
 # @ui-sdk/react
 
+## 0.1.0-beta.20
+
+### Patch Changes
+
+- 9facdd9: A menu item's shortcut hint shows the Mac keys on a Mac from the first open, like `⌫` for `Backspace`, also when the shortcut has no `mod`.
+- 32e8817: A Button rendered through a part's `render`, like a tooltip trigger, shows its pending state again: a merged event handler returns what the element's own handler returns.
+- f3c85ae: A part whose props, attributes and the state it reads haven't changed hands React the same element when a root option changes, so a memoized item and everything inside it skip rendering again.
+- Updated @ui-sdk/core to 0.1.0-beta.20
+
 ## 0.1.0-beta.19
 
 ### Patch Changes
