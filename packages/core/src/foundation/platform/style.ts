@@ -172,6 +172,13 @@ function enforceHidden(doc: Document) {
 
 let queued: (() => void)[] | undefined
 
+// Hermes warns on every `getEntriesByType` call for a type it doesn't keep, and
+// there is no paint to wait for outside a browser.
+function paintTimed() {
+  const types = globalThis.PerformanceObserver?.supportedEntryTypes
+  return !types || types.includes("paint")
+}
+
 /**
  * Runs work that restyles the whole page, like writing a stylesheet or
  * registering a property, ahead of the interaction that needs it. Done on
@@ -185,7 +192,7 @@ function ahead(work: () => void) {
   if (typeof window === "undefined") {
     return
   }
-  if (!performance.getEntriesByType("paint").length) {
+  if (!paintTimed() || !performance.getEntriesByType("paint").length) {
     work()
   } else if (queued) {
     queued.push(work)

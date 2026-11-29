@@ -5,6 +5,7 @@ import { ahead } from "../src/foundation/platform/style"
 const idle: (() => void)[] = []
 
 function painted() {
+  vi.stubGlobal("PerformanceObserver", { supportedEntryTypes: ["paint"] })
   vi.spyOn(performance, "getEntriesByType").mockReturnValue([
     {} as PerformanceEntry,
   ])
@@ -14,6 +15,7 @@ function painted() {
 
 afterEach(() => {
   vi.restoreAllMocks()
+  vi.unstubAllGlobals()
   idle.length = 0
   delete (window as Partial<Window>).requestIdleCallback
 })
@@ -44,4 +46,13 @@ test("work queued while the queue runs waits for the next idle callback", () => 
   expect(idle).toHaveLength(2)
   idle[1]()
   expect(done).toEqual(["later"])
+})
+
+test("without paint timing, it asks for no paint entries and runs the work at once", () => {
+  vi.stubGlobal("PerformanceObserver", { supportedEntryTypes: ["mark"] })
+  const entries = vi.spyOn(performance, "getEntriesByType")
+  const work = vi.fn()
+  ahead(work)
+  expect(entries).not.toHaveBeenCalled()
+  expect(work).toHaveBeenCalledTimes(1)
 })
