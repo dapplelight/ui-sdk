@@ -486,6 +486,42 @@ Counts: 25 spec cases, 10 pass, 2 partial, 13 skip, 0 fail. 16 tests in `test/pr
 
 Counts: 18 spec cases, 8 pass, 2 partial, 8 skip, 0 fail. 15 tests in `test/meter.test.tsx`, 9 pass, and 6 skipped with a reason.
 
+## Radio: `tests/specs/radio*.spec.ts`
+
+| Spec case                                                                       | Result  | Native test or reason                                                                       |
+| ------------------------------------------------------------------------------- | ------- | ------------------------------------------------------------------------------------------- |
+| **radio.spec.ts**                                                               |         |                                                                                             |
+| nothing is checked at first without a default value                             | pass    | same title                                                                                  |
+| clicking an item checks it and unchecks the others                              | pass    | same title, reason `item-press`                                                             |
+| clicking an item's label checks it                                              | skip    | There is no `<label>`. A native label is a `Pressable` the app wraps around the radio       |
+| clicking a disabled item does nothing                                           | pass    | same title                                                                                  |
+| a change can be cancelled                                                       | pass    | same title                                                                                  |
+| Tab lands on the first item when nothing is checked                             | partial | Asserts only that the first item alone has `focusable`. The OS moves focus between controls |
+| Tab lands on the checked item                                                   | partial | same, for the checked item                                                                  |
+| Tab leaves the group after one stop                                             | partial | same: one tab stop. Where Tab goes next is the OS's                                         |
+| Space checks the focused item                                                   | pass    | same title, on release                                                                      |
+| ArrowDown and ArrowRight move to the next item and check it                     | pass    | same title. Focus is read from the host's `focus()` calls                                   |
+| ArrowUp and ArrowLeft move to the previous item and check it                    | pass    | same title                                                                                  |
+| arrow keys skip disabled items                                                  | pass    | same title                                                                                  |
+| arrow keys wrap at both ends                                                    | pass    | same title                                                                                  |
+| Enter never checks an item                                                      | pass    | same title                                                                                  |
+| keys pressed in quick succession are never lost                                 | pass    | same title                                                                                  |
+| Enter on an item submits the form                                               | skip    | There is no form                                                                            |
+| a read-only group moves focus with arrow keys but checks nothing                | partial | Focus and value are asserted. `aria-readonly` has no native form                            |
+| a disabled group can't be focused or changed                                    | partial | Asserts it can't be changed and reports `disabled`. Tab order is the OS's                   |
+| clicking a radio in a disabled group doesn't focus it                           | pass    | `pressing a radio in a disabled group doesn't focus it`                                     |
+| clicking the label of a radio in a disabled group neither focuses nor checks it | skip    | There is no `<label>`                                                                       |
+| the indicator animates in from its starting style                               | skip    | CSS transitions and `@starting-style`                                                       |
+| **other radio files**                                                           |         |                                                                                             |
+| radio.field.spec.ts (8 cases)                                                   | skip    | They test radios inside Field, which has no native component yet, and `<label>` naming      |
+| radio.field.ssr.spec.ts (2 cases)                                               | skip    | There is no server rendering                                                                |
+
+Beyond the spec: the group and its radios report their roles, the indicator is rendered only while checked, and a controller checks a radio from outside. The hidden native radio is not rendered, so `name`, `form` and `required` are accepted and ignored.
+
+Counts: 31 spec cases, 12 pass, 5 partial, 14 skip, 0 fail. 25 tests in `test/radio.test.tsx`, 20 pass, and 5 skipped with a reason.
+
+The host's stand-in document (`src/host-element.ts`) now takes `addEventListener` and `removeEventListener` and ignores them, since the group's bind listens for a pointer press on the document.
+
 ## Hardware keys on a device
 
 The parts take `onKeyDown` and `onKeyUp`, the only key props React Native 0.86 has on `View` and `Pressable`. It has no `keyDownEvents`: that prop belongs to the macOS and Windows forks. The tests send those events directly, so they pass whether or not a device delivers any.
@@ -555,7 +591,7 @@ Statuses: done, next (maps directly, copy Switch), needs native design (an open 
 | password-input    | needs native design (TextInput)               |
 | popover           | next (renders in PopupHost, copy Menu)        |
 | progress          | done                                          |
-| radio             | next                                          |
+| radio             | done                                          |
 | rating            | next                                          |
 | resizable         | needs native design (pointer drag)            |
 | scroll-area       | needs native design (wraps ScrollView)        |

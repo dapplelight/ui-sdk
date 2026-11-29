@@ -21,6 +21,7 @@ Import each component from its own entry.
 - `Separator` from `@ui-sdk/react-native/separator`
 - `Progress`, `ProgressTrack`, `ProgressIndicator`, `ProgressLabel` and `ProgressValue` from `@ui-sdk/react-native/progress`
 - `Meter`, `MeterTrack`, `MeterIndicator`, `MeterLabel` and `MeterValue` from `@ui-sdk/react-native/meter`
+- `RadioGroup`, `Radio` and `RadioIndicator` from `@ui-sdk/react-native/radio`
 
 ```tsx
 import { Text } from "react-native"

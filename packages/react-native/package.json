@@ -30,6 +30,7 @@
     "./popup-host": "./src/popups/popup-host.tsx",
     "./primitive": "./src/primitive.ts",
     "./progress": "./src/progress.tsx",
+    "./radio": "./src/radio.tsx",
     "./separator": "./src/separator.tsx",
     "./switch": "./src/switch.tsx",
     "./tabs": "./src/tabs.tsx",
@@ -68,6 +69,10 @@
       "./progress": {
         "types": "./dist/progress.d.ts",
         "default": "./dist/progress.js"
+      },
+      "./radio": {
+        "types": "./dist/radio.d.ts",
+        "default": "./dist/radio.js"
       },
       "./separator": {
         "types": "./dist/separator.d.ts",

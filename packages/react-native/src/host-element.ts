@@ -33,9 +33,11 @@ function defineDomClasses() {
 type Layout = { x: number; y: number; width: number; height: number }
 
 // What `element.ownerDocument` gives core: the element that has focus, which
-// is the only thing it reads.
+// is the only state it reads. Nothing on a phone fires document events.
 const hostDocument = {
   activeElement: null as object | null,
+  addEventListener() {},
+  removeEventListener() {},
   body: null,
   documentElement: null,
   defaultView: null,
