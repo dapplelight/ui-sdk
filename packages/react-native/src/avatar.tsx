@@ -68,12 +68,12 @@ function AvatarImage({
         onLoadStart?.()
         tell("loadstart", undefined)
       },
-      onLoad: (event: unknown) => {
-        onLoad?.(event as never)
+      onLoad: (event: Parameters<NonNullable<typeof onLoad>>[0]) => {
+        onLoad?.(event)
         tell("load", event)
       },
-      onError: (event: unknown) => {
-        onError?.(event as never)
+      onError: (event: Parameters<NonNullable<typeof onError>>[0]) => {
+        onError?.(event)
         tell("error", event)
       },
     },

@@ -47,6 +47,7 @@ function Button({
     focusableWhenDisabled,
     pendingAnnouncement,
     debug,
+    // The adapter's press event has the `nativeEvent` and `preventDefault` this type names.
     action: (event, details) =>
       onPress?.(event as unknown as ButtonPressEvent, details),
   })
