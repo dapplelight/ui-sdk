@@ -358,6 +358,64 @@ Beyond the spec: disabled (state and press ignored), starting indeterminate, `na
 
 Counts: 22 spec cases, 11 pass, 5 partial, 6 skip, 0 fail. 26 tests in `test/checkbox.test.tsx`, 20 pass, and 6 skipped with a reason.
 
+## Toggle: `tests/specs/toggle*.spec.ts`
+
+| Spec case                                                                     | Result | Native test or reason                                                                                                                                      |
+| ----------------------------------------------------------------------------- | ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **toggle.spec.ts**                                                            |        |                                                                                                                                                            |
+| a toggle starts unpressed                                                     | pass   | same title. Native has no pressed state, so `aria-pressed` reaches `accessibilityState.checked`                                                            |
+| Space presses a focused toggle                                                | pass   | `  presses a focused toggle`                                                                                                                               |
+| presses a focused toggle (Space)                                              | pass   | `  presses a focused toggle`                                                                                                                               |
+| Enter presses a focused toggle                                                | pass   | same title                                                                                                                                                 |
+| a toggle can start pressed                                                    | pass   | same title                                                                                                                                                 |
+| a change can be cancelled                                                     | pass   | same title                                                                                                                                                 |
+| a toggle keeps its name when it's pressed                                     | pass   | same title                                                                                                                                                 |
+| **toggle.group.spec.ts**                                                      |        |                                                                                                                                                            |
+| the group is named and its default toggle is pressed                          | pass   | same title                                                                                                                                                 |
+| pressing a toggle unpresses the others                                        | pass   | same title                                                                                                                                                 |
+| pressing the pressed toggle unpresses it                                      | pass   | same title                                                                                                                                                 |
+| a change can be cancelled (group)                                             | pass   | same title, under `one pressed at a time`                                                                                                                  |
+| pressing toggles adds them to the value                                       | pass   | same title                                                                                                                                                 |
+| a disabled toggle can't be pressed                                            | pass   | same title                                                                                                                                                 |
+| a disabled group presses nothing                                              | pass   | same title                                                                                                                                                 |
+| Tab moves into the group once, and out of it                                  | skip   | The OS owns focus order                                                                                                                                    |
+| only one toggle in a group is a tab stop                                      | pass   | same title, through `focusable`                                                                                                                            |
+| ArrowRight and ArrowLeft move focus without pressing                          | pass   | Fires `onKeyDown` on the focused toggle. Focus is read from the host's `focus()` calls                                                                     |
+| focus wraps at both ends                                                      | pass   | same title                                                                                                                                                 |
+| Home and End move to the first and last toggles                               | pass   | same title                                                                                                                                                 |
+| ArrowUp and ArrowDown do nothing in a horizontal group                        | pass   | same title                                                                                                                                                 |
+| Space presses the focused toggle                                              | pass   | `  presses the focused toggle`                                                                                                                             |
+| Enter presses the focused toggle                                              | pass   | same title                                                                                                                                                 |
+| Tab returns to the toggle focused last                                        | skip   | Core moves the tab stop with a write to the element, which a native host doesn't render. The OS owns focus order                                           |
+| the group itself is never a tab stop                                          | pass   | same title                                                                                                                                                 |
+| keys pressed without waiting still land                                       | pass   | same title                                                                                                                                                 |
+| arrow keys with a modifier are left to the browser                            | pass   | `arrow keys with a modifier are left to the platform`                                                                                                      |
+| with loop off, arrows stop at the ends                                        | pass   | same title                                                                                                                                                 |
+| a vertical group moves with ArrowDown and ArrowUp                             | pass   | same title                                                                                                                                                 |
+| the group carries its orientation                                             | skip   | There is no `data-orientation` or `aria-orientation` on a native host. Orientation decides the arrow keys, tested above                                    |
+| **toggle.enhancements.spec.ts**                                               |        |                                                                                                                                                            |
+| Tab lands on the pressed toggle the first time                                | pass   | same title, through `focusable`                                                                                                                            |
+| disabled toggles stay reachable with arrow keys, and say they're disabled     | pass   | same title                                                                                                                                                 |
+| a disabled group keeps its tab stop, so it stays discoverable                 | pass   | same title                                                                                                                                                 |
+| with deselectable off, the pressed toggle stays pressed                       | pass   | same title                                                                                                                                                 |
+| pressed values are reported in the order the toggles appear                   | pass   | same title                                                                                                                                                 |
+| a controller sets the pressed toggles from anywhere                           | pass   | same title                                                                                                                                                 |
+| six cases for Button (pending, submit, mouse or keyboard, link)               | skip   | They test Button, which has no native component yet                                                                                                        |
+| a decorative separator is hidden from assistive technology                    | skip   | It tests Separator, which has no native component yet                                                                                                      |
+| **other toggle files**                                                        |        |                                                                                                                                                            |
+| toggle.a11y.spec.ts: 5 axe audits, groups named, accessibility tree (7 cases) | skip   | They read a DOM. The roles, labels and states are tested above                                                                                             |
+| toggle.kitchen-sink.spec.ts: every variant renders and responds               | skip   | The kitchen sink is a web page                                                                                                                             |
+| toggle.render.spec.ts (8 cases)                                               | skip   | They render a span, a link, a class name or a separator, which a native host has none of. Render functions of the state are tested in the other components |
+| toggle.rtl.spec.ts: 2 cases                                                   | skip   | A native host has no `dir`, so arrows keep their left-to-right meaning                                                                                     |
+| toggle.sr.spec.ts: announcements                                              | skip   | It drives a screen reader on a page                                                                                                                        |
+| toggle.ssr.spec.ts: 5 cases                                                   | skip   | There is no server rendering                                                                                                                               |
+
+Beyond the spec: a controlled toggle and a style function of the state.
+
+Counts: 66 spec cases, 32 pass, 0 partial, 34 skip, 0 fail. 65 tests in `test/toggle.test.tsx`, 34 pass, and 31 skipped with a reason.
+
+Native has no pressed state, so `aria-pressed` reaches the host as `accessibilityState.checked`. A press in a group moves focus to the toggle on a browser, and on native it reads `ownerDocument` from the host, which core's toggle did not before.
+
 ## Hardware keys on a device
 
 The parts take `onKeyDown` and `onKeyUp`, the only key props React Native 0.86 has on `View` and `Pressable`. It has no `keyDownEvents`: that prop belongs to the macOS and Windows forks. The tests send those events directly, so they pass whether or not a device delivers any.
@@ -439,7 +497,7 @@ Statuses: done, next (maps directly, copy Switch), needs native design (an open 
 | tabs              | done                                          |
 | timeline          | needs native design (scrub gesture)           |
 | toast             | needs native design (portal, host)            |
-| toggle            | next                                          |
+| toggle            | done                                          |
 | token-input       | needs native design (TextInput)               |
 | toolbar           | next                                          |
 | tooltip           | needs native design (no hover)                |

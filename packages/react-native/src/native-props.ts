@@ -13,9 +13,11 @@ const ariaProps = new Set([
   "aria-valuetext",
 ])
 
-// ARIA attributes that become a key of `accessibilityState`.
+// ARIA attributes that become a key of `accessibilityState`. Native has no
+// pressed state, so a toggle button reports it as checked.
 const stateNames: Record<string, string> = {
   "aria-checked": "checked",
+  "aria-pressed": "checked",
   "aria-disabled": "disabled",
   "aria-selected": "selected",
   "aria-expanded": "expanded",

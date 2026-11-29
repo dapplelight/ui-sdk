@@ -29,7 +29,8 @@
     "./popup-host": "./src/popups/popup-host.tsx",
     "./primitive": "./src/primitive.ts",
     "./switch": "./src/switch.tsx",
-    "./tabs": "./src/tabs.tsx"
+    "./tabs": "./src/tabs.tsx",
+    "./toggle": "./src/toggle.tsx"
   },
   "sideEffects": false,
   "files": [
@@ -64,6 +65,10 @@
       "./tabs": {
         "types": "./dist/tabs.d.ts",
         "default": "./dist/tabs.js"
+      },
+      "./toggle": {
+        "types": "./dist/toggle.d.ts",
+        "default": "./dist/toggle.js"
       },
       "./package.json": "./package.json"
     }
