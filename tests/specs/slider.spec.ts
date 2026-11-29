@@ -140,6 +140,16 @@ test.describe("pointer", () => {
     await expect(volume(page)).toBeFocused()
   })
 
+  test("pressing the track shows no focus ring, as a native range doesn't", async ({
+    page,
+  }) => {
+    await pressAt(page, track(page, 0), 0.8)
+    await expect(volume(page)).toBeFocused()
+    expect(
+      await volume(page).evaluate((el) => el.matches(":focus-visible"))
+    ).toBe(false)
+  })
+
   test("pressing a range's track moves the nearest thumb", async ({ page }) => {
     await pressAt(page, track(page, 1), 0.3)
     await expect(minimum(page)).toHaveValue("30")
