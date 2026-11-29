@@ -18,6 +18,7 @@ Import each component from its own entry.
 - `Checkbox`, `CheckboxIndicator` and `CheckboxGroup` from `@ui-sdk/react-native/checkbox`
 - `Toggle`, `ToggleIcon` and `ToggleGroup` from `@ui-sdk/react-native/toggle`
 - `Menu` and its parts from `@ui-sdk/react-native/menu`
+- `Separator` from `@ui-sdk/react-native/separator`
 
 ```tsx
 import { Text } from "react-native"

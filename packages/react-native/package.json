@@ -28,6 +28,7 @@
     "./menu": "./src/menu.tsx",
     "./popup-host": "./src/popups/popup-host.tsx",
     "./primitive": "./src/primitive.ts",
+    "./separator": "./src/separator.tsx",
     "./switch": "./src/switch.tsx",
     "./tabs": "./src/tabs.tsx",
     "./toggle": "./src/toggle.tsx"
@@ -57,6 +58,10 @@
       "./primitive": {
         "types": "./dist/primitive.d.ts",
         "default": "./dist/primitive.js"
+      },
+      "./separator": {
+        "types": "./dist/separator.d.ts",
+        "default": "./dist/separator.js"
       },
       "./switch": {
         "types": "./dist/switch.d.ts",

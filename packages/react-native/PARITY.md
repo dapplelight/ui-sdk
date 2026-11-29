@@ -416,6 +416,18 @@ Counts: 66 spec cases, 32 pass, 0 partial, 34 skip, 0 fail. 65 tests in `test/to
 
 Native has no pressed state, so `aria-pressed` reaches the host as `accessibilityState.checked`. A press in a group moves focus to the toggle on a browser, and on native it reads `ownerDocument` from the host, which core's toggle did not before.
 
+## Separator: `tests/specs/separator.spec.ts`
+
+| Spec case                                       | Result  | Native test or reason                                                                            |
+| ----------------------------------------------- | ------- | ------------------------------------------------------------------------------------------------ |
+| a separator is announced with its orientation   | partial | `aria-orientation` is dropped. The test reads `orientation` from the state a style function gets |
+| a separator can't be focused                    | pass    | same title                                                                                       |
+| a separator carries its orientation for styling | partial | `data-orientation` has no native form, so the test reads the state a style function gets         |
+
+Beyond the spec: a decorative separator leaves the accessibility tree (`role="none"`), and a View prop reaches the host.
+
+Counts: 3 spec cases, 1 pass, 2 partial, 0 skip, 0 fail. 5 tests in `test/separator.test.tsx`, 5 pass.
+
 ## Hardware keys on a device
 
 The parts take `onKeyDown` and `onKeyUp`, the only key props React Native 0.86 has on `View` and `Pressable`. It has no `keyDownEvents`: that prop belongs to the macOS and Windows forks. The tests send those events directly, so they pass whether or not a device delivers any.
@@ -491,7 +503,7 @@ Statuses: done, next (maps directly, copy Switch), needs native design (an open 
 | scroll-area       | needs native design (wraps ScrollView)        |
 | segmented-control | next                                          |
 | select            | needs native design (popup, sheet)            |
-| separator         | next                                          |
+| separator         | done                                          |
 | slider            | needs native design (pan gesture)             |
 | switch            | done                                          |
 | tabs              | done                                          |
