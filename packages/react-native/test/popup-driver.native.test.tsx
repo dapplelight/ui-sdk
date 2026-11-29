@@ -192,3 +192,20 @@ test("only the touched layer's own press reaches a page button", async () => {
   await key(root, "File menu", "Escape")
   expect(log).toEqual([])
 })
+
+test("a submenu as wide as its trigger flips and stays on screen", async () => {
+  setScreen({ width: 411, height: 800 })
+  layOut({
+    File: [300, 40, 80, 30],
+    Share: [211, 120, 200, 30],
+    More: [211, 160, 200, 30],
+  })
+  const { root } = await render(<FileMenu />)
+  await press(root, "File")
+  await size(root, "File menu", 200, 300)
+  await press(root, "Share")
+  await size(root, "Share menu", 200, 150)
+  await press(root, "More")
+  await size(root, "More menu", 200, 100)
+  expect(placedAt(root, "More menu")?.left).toBe(11)
+})

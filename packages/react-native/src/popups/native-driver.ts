@@ -155,6 +155,27 @@ function after(done: () => void, ms: number) {
   }
 }
 
+// Core keeps a popup as wide as its anchor inside the anchor, for a context area. A submenu
+// beside its trigger flips to the side with room and is clamped on screen instead.
+function beside(
+  anchor: Rect,
+  width: number,
+  viewport: Rect,
+  preferred: string,
+  options: { sideOffset?: unknown; collisionPadding?: unknown }
+) {
+  const offset = Number(options.sideOffset ?? 4)
+  const pad = Number(options.collisionPadding ?? 8)
+  const min = viewport.x + pad
+  const max = viewport.x + viewport.width - pad - width
+  const right = anchor.x + anchor.width + offset
+  const left = anchor.x - width - offset
+  const [first, second] = preferred === "left" ? [left, right] : [right, left]
+  const over = (x: number) => Math.max(min - x, x - max, 0)
+  const x = over(first) <= over(second) ? first : second
+  return Math.min(Math.max(x, min), Math.max(min, max))
+}
+
 const position = ((anchorOrGetter, popup, optionsOrGetter = {}) => {
   const el = popup as unknown as HostElement
   const anchorOf = () =>
@@ -198,13 +219,16 @@ const position = ((anchorOrGetter, popup, optionsOrGetter = {}) => {
       alignOffset: Number(options.alignOffset ?? 0),
       collisionPadding: Number(options.collisionPadding ?? 8),
     })
+    const x = result.inside
+      ? beside(box, width, viewport, result.side, options)
+      : result.x
     entry.at = {
-      x: result.x,
+      x,
       y: result.y,
       side: result.side,
       align: result.align,
     }
-    entry.window = { x: result.x, y: result.y, width, height }
+    entry.window = { x, y: result.y, width, height }
     entry.host.notify()
   }
   const stopResize = el.onResize(update)
