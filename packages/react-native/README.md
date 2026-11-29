@@ -26,6 +26,7 @@ Import each component from its own entry.
 - `Popover`, `PopoverTrigger`, `PopoverContent`, `PopoverTitle`, `PopoverDescription`, `PopoverClose`, `PopoverArrow` and `PopoverShortcut` from `@ui-sdk/react-native/popover`
 - `Button` from from `@ui-sdk/react-native/button`
 - `Label` from from `@ui-sdk/react-native/label`
+- `Field`, `FieldLabel`, `FieldDescription`, `FieldError`, `FieldSet`, `FieldLegend`, `FieldGroup` and `useFieldControl` (no `FieldControl`) from from `@ui-sdk/react-native/field`
 
 ```tsx
 import { Text } from "react-native"
