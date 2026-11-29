@@ -41,6 +41,10 @@ import {
 } from "../../foundation/kernel/input-source"
 import { keepsValueOnReset } from "../../foundation/forms/value"
 
+// A pointer focuses the thumb itself, after canceling the native focus, so
+// it shows no focus ring, as on a native range. Not yet in TypeScript's DOM types.
+const pointerFocus = { preventScroll: true, focusVisible: false }
+
 type State = {
   value: number | number[]
   // What a form reset returns to: `defaultValue`, or the first value.
@@ -296,7 +300,7 @@ function sliderApiBody(
           thumb,
           event
         )
-        thumbInput(focused)?.focus({ preventScroll: true, focusVisible: false })
+        thumbInput(focused)?.focus(pointerFocus)
         drags.start(control, event, {
           onMove: (sample) =>
             api.internal.move(at(sample.x, sample.y), sample.event),
@@ -343,10 +347,7 @@ function sliderApiBody(
             return
           }
           gesture.index = thumbForDirection(gesture.stack, direction)
-          thumbInput(gesture.index)?.focus({
-            preventScroll: true,
-            focusVisible: false,
-          })
+          thumbInput(gesture.index)?.focus(pointerFocus)
           store.set({ active: gesture.index })
         }
         if (
