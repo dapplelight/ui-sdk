@@ -13,7 +13,7 @@ import type {
   Part,
   RoleFields,
 } from "./primitive-types"
-import { eachMoved } from "./selects"
+import { eachMoved } from "./moved"
 import {
   renders,
   sameValue,
