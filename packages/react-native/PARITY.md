@@ -105,7 +105,7 @@ Beyond the spec: a controlled value follows its prop, `loop={false}`, a key goes
 
 How it differs from the web:
 
-- Keys come from a hardware keyboard, and go to the focused tab, which the adapter tracks from `onFocus` and `onBlur`. The list's handler reads that tab as the event target.
+- Keys come from a hardware keyboard, and go to the focused tab, which the adapter tracks from `onFocus` and `onBlur`, and from a key itself: Android may deliver a key to a tab that never fired `onFocus`, so a focusable part takes the key's target when it hears one. The list's handler reads that tab as the event target.
 - `TabsList` takes `scrollable` and renders a `ScrollView`, which scrolls the selected tab into view with `scrollTo`, where core's `reveal()` would scroll. Its tabs must be its direct children.
 - `TabsIndicator` draws nothing. Core's bind, which writes CSS variables, is skipped for it. Its `style` and `children` functions get `left`, `top`, `width`, `height` and `visible` from the tabs' `onLayout`.
 - `hiddenUntilFound` is accepted and ignored.
@@ -271,15 +271,15 @@ Counts: 144 spec cases, 70 pass, 2 partial, 72 skip, 0 fail. 83 tests in `test/m
 
 The parts take `onKeyDown` and `onKeyUp`, the only key props React Native 0.86 has on `View` and `Pressable`. It has no `keyDownEvents`: that prop belongs to the macOS and Windows forks. The tests send those events directly, so they pass whether or not a device delivers any.
 
-- **Android** sends `topKeyDown` and `topKeyUp` to the focused view, for every key, but only when the native feature flag `enableKeyEvents` is on, and it is off by default. Turn it on in the app's `MainApplication`, with `ReactNativeFeatureFlags.override`, before React Native starts. JavaScript can't set it. With it off, an arrow key on a focused tab reaches no handler and only moves Android's focus ring.
-- **Android with the flag on** still passes the key on to the focus system after JavaScript sees it, and `preventDefault` can't stop that. An arrow key moves focus a second time, to the next focusable view, so Tabs' arrow keys and Menu's can be followed by a jump. Not fixable in the adapter.
+- **Android** sends `topKeyDown` and `topKeyUp` to the focused view, for every key, but only when the native feature flag `enableKeyEvents` is on, and it is off by default. Turn it on in the app's `MainApplication`, right after `loadReactNative(this)`, with `ReactNativeFeatureFlags.dangerouslyForceOverride(object : ReactNativeNewArchitectureFeatureFlagsDefaults() { override fun enableKeyEvents() = true })`. A plain `override` crashes with "Feature flags cannot be overridden more than once". JavaScript can't set it. With it off, an arrow key on a focused tab reaches no handler and only moves Android's focus ring.
+- **Android with the flag on** still passes the key on to the focus system after JavaScript sees it, and `preventDefault` can't stop that. An arrow key moves focus a second time, to the next focusable view, so Tabs' arrow keys and Menu's can be followed by a jump. Menu's arrow keys can move Android focus twice this way. Known and still open; not fixable in the adapter.
 - **iOS** has no key event path in React Native's core. `RCTKeyCommands` handles development shortcuts only. Arrow keys, Home, End, Escape and typeahead never reach these parts there.
 
 ## Popup host and driver
 
 A popup part renders nothing where it sits. `PopupHost` (`src/popups/popup-host.tsx`) renders it above the app, in the nearest host, and a popup with no host renders in place. The native `PopupDriver` (`src/popups/native-driver.ts`) is what core's popup layer runs on, set once by the first popup part. Its parts, and the tests in `test/popup-driver.native.test.tsx`:
 
-- Placement: `measureInWindow` on the anchor, the popup's `onLayout` size and core's `computePlacement`, again when the popup resizes or the screen does.
+- Placement: `measureInWindow` on the anchor, the popup's `onLayout` size and core's `computePlacement`, again when the popup resizes or the screen does. Core keeps a popup as wide as its anchor inside it, so a submenu whose trigger fills its menu flips to the side with room and is clamped on screen by the driver.
 - Touches: the host watches them in the capture phase and never claims one, so a touch outside a non-modal popup still reaches the page. A touch is matched to the popup or to the anchor it opened from by where it landed. A modal popup has a backdrop view that takes the touch instead.
 - Android back closes the top popup. The app going to the background closes popups that close on blur. A hardware keyboard's Escape reaches the top popup.
 - A modal popup hides the app from assistive technology (`importantForAccessibility`, `accessibilityElementsHidden`) and marks its layer `accessibilityViewIsModal`.

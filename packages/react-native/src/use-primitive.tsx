@@ -515,6 +515,14 @@ function elementProps(
     attrs(part, props as never, state),
     (name) => user[name] != null
   )
+  // Android reports a key to the view that has focus, which may never have fired `onFocus`.
+  if (toNativeProps(own).focusable !== undefined) {
+    const before = handlers.onKeyDown
+    handlers.onKeyDown = (event) => {
+      hostDocument.activeElement = element
+      before?.(event)
+    }
+  }
   element.id = own.id ?? ""
   element.role = own.role
   if (typeof user.children !== "function") {

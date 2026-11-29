@@ -281,6 +281,18 @@ describe("keyboard navigation", () => {
     expect(showing(root)).toEqual([content.Account])
   })
 
+  test("ArrowRight on a tab that never reported focus selects the next tab", async () => {
+    const values: string[] = []
+    const { root } = await render(
+      <Fixture onValueChange={(value) => values.push(value ?? "")} />
+    )
+    const event = { nativeEvent: { key: "ArrowRight" } }
+    await call(tabNamed(root, "Account"), "onKeyDown", event)
+    await call(byRole(root, "tablist"), "onKeyDown", event)
+    expect(selected(tabNamed(root, "Password"))).toBe(true)
+    expect(values).toEqual(["password"])
+  })
+
   test("a key goes to the tab that has focus, from any part of the list", async () => {
     const { root } = await render(<Fixture />)
     await keyOnList(root, "ArrowRight")
