@@ -824,7 +824,7 @@ const tabsPrimitive = /* @__PURE__ */ definePrimitive({
           return
         }
         // Safari doesn't focus buttons on click, so arrow keys would go nowhere.
-        if (el && document.activeElement !== el) {
+        if (el && el.ownerDocument.activeElement !== el) {
           el.focus({ preventScroll: true })
         }
         api.select(key, api.internal.pressDetails(event))
