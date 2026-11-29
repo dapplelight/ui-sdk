@@ -219,9 +219,10 @@ const position = ((anchorOrGetter, popup, optionsOrGetter = {}) => {
       alignOffset: Number(options.alignOffset ?? 0),
       collisionPadding: Number(options.collisionPadding ?? 8),
     })
-    const x = result.inside
-      ? beside(box, width, viewport, result.side, options)
-      : result.x
+    const x =
+      result.inside || result.side === "left" || result.side === "right"
+        ? beside(box, width, viewport, result.side, options)
+        : result.x
     entry.at = {
       x,
       y: result.y,
