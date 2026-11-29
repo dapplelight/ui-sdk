@@ -267,6 +267,64 @@ Beyond the spec: Android back closes the top popup, a press on a submenu trigger
 
 Counts: 144 spec cases, 70 pass, 2 partial, 72 skip, 0 fail. 83 tests in `test/menu.test.tsx`, 83 pass, and 72 skipped with a reason.
 
+## Collapsible: `tests/specs/collapsible*.spec.ts`
+
+| Spec case                                                                          | Result  | Native test or reason                                                                                                        |
+| ---------------------------------------------------------------------------------- | ------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| **collapsible.spec.ts**                                                            |         |                                                                                                                              |
+| starts closed, with the panel out of the page                                      | pass    | same title                                                                                                                   |
+| clicking the trigger opens the panel, and clicking again closes it                 | pass    | same title                                                                                                                   |
+| the trigger controls the panel                                                     | skip    | There is no `aria-controls` on a native host. The panel's `nativeID` is tested under the next case                           |
+| generated ids start with ui-sdk-                                                   | pass    | same title, on the panel's `nativeID`                                                                                        |
+| it can start open                                                                  | pass    | same title                                                                                                                   |
+| an opening can be canceled                                                         | pass    | same title                                                                                                                   |
+| a disabled collapsible doesn't open                                                | pass    | same title                                                                                                                   |
+| a disabled trigger stays focusable and says it's disabled                          | pass    | same title                                                                                                                   |
+| a controller opens and closes it from anywhere                                     | pass    | same title                                                                                                                   |
+| Enter toggles the panel and keeps focus on the trigger                             | partial | Toggles through `onKeyDown`. Focus is not asserted, since nothing moves it                                                   |
+| Space toggles the panel and keeps focus on the trigger                             | partial | Same                                                                                                                         |
+| Tab moves from the open trigger into the panel                                     | skip    | The OS owns focus order                                                                                                      |
+| Tab skips a closed panel                                                           | skip    | The OS owns focus order                                                                                                      |
+| with keepMounted, the closed panel stays in the page, hidden                       | pass    | same title. Hidden is `display: none` in the style                                                                           |
+| with keepMounted, a class that sets display doesn't show the closed panel          | skip    | There is no CSS                                                                                                              |
+| with hiddenUntilFound, the closed panel stays findable                             | skip    | There is no find in page                                                                                                     |
+| with hiddenUntilFound, a class that sets display keeps the closed panel findable   | skip    | There is no find in page or URL fragment                                                                                     |
+| finding text in the closed panel opens it                                          | skip    | There is no find in page                                                                                                     |
+| following a link into the closed panel opens it                                    | skip    | There is no URL fragment                                                                                                     |
+| the browser's own find opens the closed panel                                      | skip    | There is no browser                                                                                                          |
+| an opening panel animates its height from zero to its content                      | skip    | See the animation note below                                                                                                 |
+| a closing panel stays in the page while it animates out                            | skip    | Same                                                                                                                         |
+| a panel open from the start doesn't animate                                        | skip    | Same                                                                                                                         |
+| a panel open from the start doesn't play its keyframes                             | skip    | There are no keyframes                                                                                                       |
+| content that grows while open is shown in full                                     | skip    | The layout engine sizes the panel                                                                                            |
+| with reduced motion, the panel opens at once                                       | skip    | It always does                                                                                                               |
+| **collapsible.enhancements.spec.ts**                                               |         |                                                                                                                              |
+| closing the panel while focus is inside it moves focus to the trigger              | skip    | Core's panel binding does it, and it doesn't run natively                                                                    |
+| onOpenChangeComplete runs once the animation has finished                          | skip    | It comes from the panel binding, so it never fires                                                                           |
+| an inert its owner writes during the exit stays once the exit ends                 | skip    | There is no `inert` and no exit                                                                                              |
+| find in page reports its own reason and opens without an animation                 | skip    | There is no find in page                                                                                                     |
+| a canceled find in page keeps the panel hidden until found                         | skip    | There is no find in page                                                                                                     |
+| an infinite exit animation still unmounts the panel                                | skip    | There is no exit animation                                                                                                   |
+| parts report open and closed through data attributes                               | pass    | `parts report open and closed through their state`, since `data-*` has no native form                                        |
+| **other collapsible files**                                                        |         |                                                                                                                              |
+| collapsible.a11y.spec.ts: 5 axe audits, accessibility tree, checkPattern (7 cases) | skip    | They read a DOM. `accessibilityState.expanded` is tested above                                                               |
+| collapsible.counts.spec.ts: opening one does no work that grows with the count     | pass    | `opening one does no work that grows with the count`, with 10 and 500 collapsibles, on the budget in `tests/perf/budgets.ts` |
+| collapsible.kitchen-sink.spec.ts: every variant opens and closes                   | skip    | The kitchen sink is a web page                                                                                               |
+| a trigger rendered as another element is still a button the keyboard toggles       | pass    | same title, with a `View`                                                                                                    |
+| a panel rendered as another element keeps its behavior                             | skip    | The panel takes no ref, so a render element has nothing to bind                                                              |
+| render functions and slots receive the part's state                                | pass    | `render functions receive the part's state`                                                                                  |
+| collapsible.rtl.spec.ts: the trigger and keyboard work the same right to left      | partial | There is no `dir` to set, so it runs once                                                                                    |
+| collapsible.sr.spec.ts: announcements                                              | skip    | It drives a screen reader on a page                                                                                          |
+| collapsible.ssr.spec.ts: 3 cases                                                   | skip    | There is no server rendering                                                                                                 |
+
+Beyond the spec: nothing.
+
+Counts: 50 spec cases, 13 pass, 3 partial, 34 skip, 0 fail. 50 tests in `test/collapsible.test.tsx`, 16 pass, and 34 skipped with a reason.
+
+**Keys.** Core turns Enter and Space on a trigger that isn't a native button into `el.click()`, so each native host has a `click()` that runs the app's `onPress` and then the part's own press.
+
+**Animation.** Core's panel binding measures and animates height through CSS variables and the DOM (`document`, `getBoundingClientRect` sizes, `getAnimations`), none of which a native host has, so `CollapsiblePanel` takes no ref and the binding doesn't run. The panel opens and closes at once, `onOpenChangeComplete` never fires, and focus doesn't move to the trigger when the panel closes around it. An app that wants an exit animation drives it from the open state a style function gets. Open for a native design: a binding for a native panel that waits for the app's animation.
+
 ## Hardware keys on a device
 
 The parts take `onKeyDown` and `onKeyUp`, the only key props React Native 0.86 has on `View` and `Pressable`. It has no `keyDownEvents`: that prop belongs to the macOS and Windows forks. The tests send those events directly, so they pass whether or not a device delivers any.
@@ -311,7 +369,7 @@ Statuses: done, next (maps directly, copy Switch), needs native design (an open 
 | calendar          | next                                          |
 | carousel          | needs native design (scroll and gesture)      |
 | checkbox          | next                                          |
-| collapsible       | next                                          |
+| collapsible       | done                                          |
 | color-picker      | needs native design (pointer drag)            |
 | combobox          | needs native design (popup)                   |
 | command           | needs native design (popup, keyboard first)   |

@@ -517,6 +517,13 @@ function elementProps(
     }
   }
   const element = hostOf(part)
+  element.click = () => {
+    const press = { nativeEvent: {}, defaultPrevented: false }
+    user.onPress?.(press)
+    if (!press.defaultPrevented) {
+      partEvents.click?.(toEvent("click", {}, element))
+    }
+  }
   const forward = handlers.onFocus
   const leave = handlers.onBlur
   handlers.onFocus = (event) => {

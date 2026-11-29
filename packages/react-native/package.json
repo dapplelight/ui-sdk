@@ -23,6 +23,7 @@
   },
   "bugs": "https://github.com/vercel-labs/ui/issues",
   "exports": {
+    "./collapsible": "./src/collapsible.tsx",
     "./menu": "./src/menu.tsx",
     "./popup-host": "./src/popups/popup-host.tsx",
     "./primitive": "./src/primitive.ts",
@@ -35,6 +36,10 @@
   ],
   "publishConfig": {
     "exports": {
+      "./collapsible": {
+        "types": "./dist/collapsible.d.ts",
+        "default": "./dist/collapsible.js"
+      },
       "./menu": {
         "types": "./dist/menu.d.ts",
         "default": "./dist/menu.js"

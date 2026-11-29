@@ -191,6 +191,8 @@ function createHostElement() {
       }
       component?.blur?.()
     },
+    // Set by the part: a key that core turns into a click presses it.
+    click() {},
     getAnimations: () => [],
     querySelector: () => null,
     querySelectorAll: () => [],
