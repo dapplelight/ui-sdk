@@ -128,6 +128,7 @@ export {
 } from "./foundation/platform/platform"
 export { writeStyle } from "./foundation/platform/style"
 export { layerInput } from "./foundation/platform/layers"
+export { computePlacement } from "./foundation/platform/position"
 export {
   type PopupDriver,
   setPopupDriver,
