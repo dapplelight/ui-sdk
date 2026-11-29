@@ -1,17 +1,12 @@
 import * as React from "react"
 import { useWindowDimensions, View } from "react-native"
-import type { HostElement } from "../host-element"
-import { useScopeWrapper } from "../use-primitive"
 import {
   createHostStore,
   type Entry,
-  entries,
-  type HostStore,
   pressAt,
   pressEscape,
 } from "./native-driver"
-
-const HostContext = React.createContext<HostStore | null>(null)
+import { HostContext } from "./popup-slot"
 
 const fill = {
   position: "absolute",
@@ -59,6 +54,10 @@ function PopupHost({
   store.viewport = viewport
   store.exitDuration = exitDuration
   React.useSyncExternalStore(store.subscribe, () => store.version)
+  // Rotation, split view and new insets move where a popup fits.
+  React.useLayoutEffect(() => {
+    store.entries.forEach((entry) => entry.replace?.())
+  }, [store, width, height, top, right, bottom, left])
   const touch = React.useRef<{ x: number; y: number }>(undefined)
   const layers = [...store.entries].sort((a, b) => a.order - b.order)
   const hidden = store.hidden > 0
@@ -121,55 +120,4 @@ function Layer({ entry }: { entry: Entry }) {
   )
 }
 
-function PopupSlot({
-  element,
-  host,
-}: {
-  element: React.ReactNode
-  host: HostElement
-}) {
-  const store = React.useContext(HostContext)
-  const wrap = useScopeWrapper()
-  const wrapped = wrap(element)
-  const id = React.useId()
-  const entry = React.useRef<Entry>(undefined)
-  React.useLayoutEffect(() => {
-    if (!store) {
-      return
-    }
-    const next: Entry = {
-      id,
-      el: host,
-      element: null,
-      shown: false,
-      order: 0,
-      backdrop: false,
-      modal: false,
-      host: store,
-    }
-    entry.current = next
-    entries.set(host, next)
-    store.entries.add(next)
-    return () => {
-      entries.delete(host)
-      store.entries.delete(next)
-      store.notify()
-    }
-  }, [store, host, id])
-  React.useLayoutEffect(() => {
-    if (entry.current) {
-      entry.current.element = wrapped
-      store?.notify()
-    }
-  })
-  return store ? null : wrapped
-}
-
-/**
- * Renders a popup's element in the nearest `PopupHost`, or in place without one.
- */
-function renderPopup(element: React.ReactNode, host: HostElement) {
-  return <PopupSlot element={element} host={host} />
-}
-
-export { PopupHost, type PopupHostProps, renderPopup }
+export { PopupHost, type PopupHostProps }

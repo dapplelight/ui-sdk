@@ -24,9 +24,7 @@ function controlledEntry(controller: object) {
 const noController = () => () => {}
 
 // The component a part connects to: the one its controller is attached to,
-// from anywhere on the page, like a trigger outside its popover, or else
-// `nearest`, the one it sits in. So a trigger inside one dialog that names
-// another's controller opens the other, once that one mounts.
+// from anywhere on the page, or else `nearest`, the one it sits in.
 function useControllerTarget<T>(
   controller: object | undefined,
   nearest: T | undefined

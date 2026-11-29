@@ -1,9 +1,7 @@
 import * as React from "react"
 
-// Whether an element of this type is among the children, at any depth the
-// markup shows: inside fragments and wrapping elements too. A root that
-// renders its own part when the app gives none checks here, so a part placed
-// in the markup never renders a second one, not even for a frame.
+// Whether an element of this type is among the children, inside fragments and
+// wrapping elements too, so a root never renders a part the app placed.
 function hasChild(children: React.ReactNode, type: React.ElementType) {
   for (const child of React.Children.toArray(children)) {
     if (
@@ -76,6 +74,7 @@ function notLabel<Part extends object>(part: Part) {
 // The text an item shows, from its children, since there is no DOM to read it
 // from. An item with a function for children, or a component of the app's that
 // renders its text elsewhere, has none, and needs a `label`.
+// check-code: allow return-type recursive, so TypeScript cannot infer it.
 function textOf(node: React.ReactNode): string {
   if (typeof node === "string" || typeof node === "number") {
     return String(node)

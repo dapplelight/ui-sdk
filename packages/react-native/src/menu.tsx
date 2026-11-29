@@ -24,11 +24,7 @@ import {
   type MenuTriggerProps,
   type MenuTriggerState,
 } from "@ui-sdk/core/menu"
-import {
-  menuCheckable,
-  menuContextTrigger,
-  menuItemIcons,
-} from "@ui-sdk/core/renderer"
+import { menuCheckable, menuItemIcons } from "@ui-sdk/core/renderer"
 import * as React from "react"
 import { Pressable, Text, View } from "react-native"
 import {
@@ -42,7 +38,7 @@ import {
 import { Connected } from "./connected"
 import { useControllerEntry } from "./controller-target"
 import { installPopupDriver } from "./popups/native-driver"
-import { renderPopup } from "./popups/popup-host"
+import { renderPopup } from "./popups/popup-slot"
 import {
   createParts,
   HandleScope,
@@ -206,20 +202,37 @@ function MenuContextTrigger({
   )
 }
 
+// A long press opens the menu at the touch. The core slot binds a pointer hold
+// on the document, which a native root doesn't have, so the press is Pressable's own.
 function ContextTriggerPart({
   disabled,
   payload,
+  render,
+  onLongPress,
   ...props
 }: PartProps<typeof Pressable, MenuContextTriggerState> &
   MenuContextTriggerProps) {
   const menu = useMenu()
-  menu.instance.use(menuContextTrigger)
-  return usePart(
-    menu,
-    "context-trigger",
-    { id: React.useId(), disabled, payload },
-    props,
-    Pressable
+  return renderElement(
+    Pressable,
+    {
+      ...props,
+      disabled,
+      onLongPress: (event: {
+        nativeEvent: { pageX: number; pageY: number }
+      }) => {
+        onLongPress?.(event as never)
+        const { pageX: x, pageY: y } = event.nativeEvent
+        void menu.api.show({
+          focus: "popup",
+          by: "touch",
+          anchor: { x, y },
+          payload,
+        })
+      },
+    },
+    render,
+    { open: menu.state.open, disabled: !!disabled }
   )
 }
 

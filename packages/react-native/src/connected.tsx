@@ -3,10 +3,8 @@ import type * as React from "react"
 import { useControllerTarget } from "./controller-target"
 import { HandleScope, useNearest } from "./use-primitive"
 
-// A part that can sit outside its component, like a trigger in a list row: its
-// children render with the instance `controller` connects them to, once that
-// one mounts, or else with the nearest instance of `primitive`, and `fallback`
-// renders until there is one.
+// A part that can sit outside its component, like a trigger in a list row. It
+// renders with the instance `controller` names, else the nearest one.
 function Connected({
   primitive,
   controller,

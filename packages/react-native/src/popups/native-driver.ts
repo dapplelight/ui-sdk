@@ -32,6 +32,8 @@ type Entry = {
   anchor?: Rect
   anchorEl?: HostElement
   host: HostStore
+  /** Measures and places it again. */
+  replace?: () => void
 }
 
 /** What a `PopupHost` keeps: its popups, and what it tells them about the screen. */
@@ -80,8 +82,6 @@ const inside = (rect: Rect | undefined, x: number, y: number) =>
   y >= rect.y &&
   y <= rect.y + rect.height
 
-// What a touch reached, as the element core asks about: a popup's own, a
-// trigger that isn't covered by a backdrop, or an element of nothing it knows.
 const outside = createHostElement()
 
 function targetAt(store: HostStore, x: number, y: number) {
@@ -101,7 +101,6 @@ function targetAt(store: HostStore, x: number, y: number) {
   return outside
 }
 
-// A touch that ended where it began, reported like a press the layers hear.
 function pressAt(store: HostStore, x: number, y: number) {
   const target = targetAt(store, x, y)
   const event = {
@@ -144,8 +143,6 @@ function watchApp() {
 
 const noop = () => {}
 
-// Core runs a popup's exit through this, so a driver with no animation of its
-// own only needs to say when the popup may leave.
 function after(done: () => void, ms: number) {
   if (ms > 0) {
     const timer = setTimeout(done, ms)
@@ -211,13 +208,16 @@ const position = ((anchorOrGetter, popup, optionsOrGetter = {}) => {
     entry.host.notify()
   }
   const stopResize = el.onResize(update)
+  if (entry) {
+    entry.replace = () => void update()
+  }
   void update()
   return Object.assign(
     () => {
       stopped = true
       stopResize()
       if (entry) {
-        entry.at = entry.window = undefined
+        entry.at = entry.window = entry.replace = undefined
       }
     },
     {

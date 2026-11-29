@@ -32,6 +32,7 @@ declare module "react-native" {
   type PressableProps = ViewProps & {
     disabled?: boolean | null
     onPress?: (event: unknown) => void
+    onLongPress?: (event: unknown) => void
     onPressIn?: (event: unknown) => void
     onPressOut?: (event: unknown) => void
     onFocus?: (event: unknown) => void
