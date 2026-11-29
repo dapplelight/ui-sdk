@@ -229,58 +229,70 @@ function insideTreeAt(layer: Layer, hops: Node[], event?: Event): boolean {
   )
 }
 
+function plan(event: Event, target: Node, point: { x: number; y: number }) {
+  const dismissed: Layer[] = []
+  let consume = false
+  if (inPersistentLayer(target)) {
+    return { dismissed, consume }
+  }
+  for (const layer of [...realm.stack].reverse()) {
+    if (layer.active()) {
+      if (insideTree(layer, target, event)) {
+        break
+      }
+      if (layer.modal !== false) {
+        consume = true
+      }
+      dismissed.push(layer)
+      if (layer.shield) {
+        break
+      }
+    } else if (layer.exiting?.()) {
+      if (insideTree(layer, target, event)) {
+        break
+      }
+      if (layer.modal === false) {
+        continue
+      }
+      if (layer.overBackdrop?.(point.x, point.y)) {
+        consume = true
+      }
+      break
+    }
+  }
+  return { dismissed, consume }
+}
+
+function dismiss(event: Event, target: Node, point: { x: number; y: number }) {
+  const { dismissed, consume } = plan(event, target, point)
+  for (const layer of dismissed) {
+    layer.onOutsidePress?.(event)
+  }
+  return consume
+}
+
+// What a platform without a DOM feeds the layers: the press, key and blur
+// events that `listen` hears from a document. Each says what it reached.
+const layerInput = {
+  press: (
+    target: Node,
+    event: Event,
+    point: { x: number; y: number } = { x: 0, y: 0 }
+  ) => dismiss(event, target, point),
+  escape: (event: KeyboardEvent) => escapeTop(undefined, event),
+  blur(event: FocusEvent) {
+    for (const layer of active().reverse()) {
+      layer.onBlur?.(event)
+    }
+  },
+}
+
 function listen(doc: Document, win: Window) {
   let swallowClick = false
   let touch: { x: number; y: number; target: Node } | undefined
 
   let pending:
     { layer: Layer; target: Node; point: { x: number; y: number } } | undefined
-
-  function plan(event: Event, target: Node, point: { x: number; y: number }) {
-    const dismissed: Layer[] = []
-    let consume = false
-    if (inPersistentLayer(target)) {
-      return { dismissed, consume }
-    }
-    for (const layer of [...realm.stack].reverse()) {
-      if (layer.active()) {
-        if (insideTree(layer, target, event)) {
-          break
-        }
-        if (layer.modal !== false) {
-          consume = true
-        }
-        dismissed.push(layer)
-        if (layer.shield) {
-          break
-        }
-      } else if (layer.exiting?.()) {
-        if (insideTree(layer, target, event)) {
-          break
-        }
-        if (layer.modal === false) {
-          continue
-        }
-        if (layer.overBackdrop?.(point.x, point.y)) {
-          consume = true
-        }
-        break
-      }
-    }
-    return { dismissed, consume }
-  }
-
-  function dismiss(
-    event: Event,
-    target: Node,
-    point: { x: number; y: number }
-  ) {
-    const { dismissed, consume } = plan(event, target, point)
-    for (const layer of dismissed) {
-      layer.onOutsidePress?.(event)
-    }
-    return consume
-  }
 
   const offPointerDown = on(
     win,
@@ -373,11 +385,7 @@ function listen(doc: Document, win: Window) {
 
   // A click into an iframe or another window never reaches the page. Each
   // layer decides what that means for it.
-  const offBlur = on(win, "blur", (event) => {
-    for (const layer of active().reverse()) {
-      layer.onBlur?.(event)
-    }
-  })
+  const offBlur = on(win, "blur", layerInput.blur)
 
   return () => {
     offPointerDown()
@@ -466,14 +474,20 @@ function listenIn(doc: Document) {
   }
 }
 
+const listenOnDocument = (layer: Layer) => listenIn(documentOf(layer))
+
 function documentOf(layer: Layer) {
-  return layer.el?.ownerDocument ?? document
+  return layer.el?.ownerDocument ?? globalThis.document
 }
 
 // Escape goes to the topmost layer of the document it was pressed in: one
 // open in another, like an iframe's, didn't hear the key. With `from`, only
 // when that layer is the topmost, as its own content hears the key first.
-function escapeTop(doc: Document, event: KeyboardEvent, from?: Layer) {
+function escapeTop(
+  doc: Document | undefined,
+  event: KeyboardEvent,
+  from?: Layer
+) {
   // Escape ends an input method's composition first, like a Japanese candidate list.
   if (event.key !== "Escape" || event.defaultPrevented || isComposing(event)) {
     return
@@ -494,11 +508,13 @@ function escapeLayer(layer: Layer, event: KeyboardEvent) {
   escapeTop(documentOf(layer), event, layer)
 }
 
-function pushLayer(layer: Layer) {
+// `listen` is how presses, keys and blur reach the layers. The default listens
+// on the layer's document. A driver without one passes its own, which feeds `layerInput`.
+function pushLayer(layer: Layer, listen = listenOnDocument) {
   realm.pushed = (realm.pushed ?? 0) + 1
   layer.order = realm.pushed
   realm.stack.push(layer)
-  const stopListening = listenIn(documentOf(layer))
+  const stopListening = listen(layer)
   report()
   let popped = false
   return () => {
@@ -526,6 +542,8 @@ export {
   type Layer,
   layerContains,
   layerCount,
+  layerInput,
+  listenOnDocument,
   markClosed,
   openedSince,
   persistentLayers,

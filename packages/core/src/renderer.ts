@@ -127,4 +127,9 @@ export {
   portalTarget,
 } from "./foundation/platform/platform"
 export { writeStyle } from "./foundation/platform/style"
+export { layerInput } from "./foundation/platform/layers"
+export {
+  type PopupDriver,
+  setPopupDriver,
+} from "./foundation/popups/popup-driver"
 export { parseRange } from "./foundation/number/parse"
