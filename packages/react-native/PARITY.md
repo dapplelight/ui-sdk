@@ -757,6 +757,41 @@ Counts: 30 spec cases, 3 pass, 2 partial, 25 skip, 0 fail. 32 tests in `test/fie
 
 Open question: a field set's `disabled` doesn't reach the fields inside it. A core seam, like the direction one the Tabs section asks for, would let a host answer which set it sits in.
 
+## Avatar: `tests/specs/avatar*.spec.ts`
+
+`AvatarImage` renders React Native's `Image` and tells core what it reports. Core followed an `<img>` with `MutationObserver` and `load` and `error` listeners, and a native host has none of those, so the adapter does three things:
+
+- It writes the image's `source.uri` to the host as `src`, which core reads for "has a source".
+- Its `onLoadStart`, `onLoad` and `onError` dispatch `loadstart`, `load` and `error` to the host, which core's listeners hear.
+- Until the image loads, its style adds a 1px, transparent, absolutely placed box, as core's does on the web, so the image still loads.
+
+Core changed for this, and the web behaves the same (`packages/core/src/components/avatar/avatar.ts`): `watchImage` and `watchImageRemoval` skip their `MutationObserver` where there is none, and `watchImage` re-checks on `loadstart`, which an `<img>` never fires.
+
+| Spec case                                                              | Result | Native test or reason                                                                                       |
+| ---------------------------------------------------------------------- | ------ | ----------------------------------------------------------------------------------------------------------- |
+| **avatar.spec.ts**                                                     |        |                                                                                                             |
+| an image that loads replaces the fallback                              | pass   | same title: `onLoad` fires and the fallback leaves                                                          |
+| an image that fails keeps the fallback                                 | pass   | same title, through `onError`                                                                               |
+| an avatar without an image shows its fallback                          | pass   | same title                                                                                                  |
+| a fallback with a delay waits before showing                           | pass   | same title, with fake timers                                                                                |
+| the image's loading status is reported                                 | pass   | same title: `loaded` with reason `image-load`                                                               |
+| removing the image brings the fallback back                            | pass   | same title                                                                                                  |
+| a new source shows its image once it loads                             | pass   | same title, with `onLoadStart` for the new source                                                           |
+| the image is fetched with its own referrer policy                      | skip   | Native `Image` has no referrer policy                                                                       |
+| a cached image doesn't flash the fallback when the avatar mounts again | skip   | The browser's memory cache decides this. Native `Image` keeps its own and reports `onLoad` when it is ready |
+| a new source keeps showing the previous image until it loads           | pass   | same title                                                                                                  |
+| the image is fetched once, even when it can't be cached                | skip   | It counts network requests                                                                                  |
+| **other avatar files**                                                 |        |                                                                                                             |
+| avatar.a11y: two axe audits, accessibility tree (3 cases)              | skip   | axe reads a DOM, and the tree is a web one                                                                  |
+| avatar.kitchen-sink: every variant renders and settles                 | skip   | The kitchen sink is a web page                                                                              |
+| avatar.ssr: avatars hydrate without mismatches                         | skip   | There is no server rendering                                                                                |
+
+Beyond the spec: the app's own `onLoad` still runs.
+
+A source changed to nothing after it loaded isn't noticed: there is no `loadstart` for it.
+
+Counts: 16 spec cases, 8 pass, 0 partial, 8 skip, 0 fail. 17 tests in `test/avatar.test.tsx`, 9 pass and 8 skipped with a reason.
+
 ## Hardware keys on a device
 
 The parts take `onKeyDown` and `onKeyUp`, the only key props React Native 0.86 has on `View` and `Pressable`. It has no `keyDownEvents`: that prop belongs to the macOS and Windows forks. The tests send those events directly, so they pass whether or not a device delivers any.
@@ -796,7 +831,7 @@ Statuses: done, next (maps directly, copy Switch), needs native design (an open 
 | ----------------- | --------------------------------------------- |
 | accordion         | done                                          |
 | autocomplete      | needs native design (popup)                   |
-| avatar            | next                                          |
+| avatar            | done                                          |
 | button            | done                                          |
 | calendar          | next                                          |
 | carousel          | needs native design (scroll and gesture)      |

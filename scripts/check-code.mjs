@@ -158,6 +158,8 @@ const htmlSinkAllowlist = {
 const urlSinkAllowlist = {
   "packages/core/src/foundation/image/crop.ts":
     "Loads the image an app passes to crop into an `Image` that never joins the page.",
+  "packages/react-native/src/avatar.tsx":
+    "Copies the app's image `source` to a host stand-in that core reads, and never to markup or a page.",
 }
 
 // Imports across core's layers that import-layers lets through, by folder, each with why.

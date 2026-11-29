@@ -151,14 +151,19 @@ const avatarPrimitive = /* @__PURE__ */ definePrimitive({
             }
           }
           check()
-          const observer = new MutationObserver(check)
-          observer.observe(img, {
+          // A native image has no observer, and reports a new source as `loadstart`.
+          const observer =
+            typeof MutationObserver === "undefined"
+              ? undefined
+              : new MutationObserver(check)
+          observer?.observe(img, {
             attributeFilter: ["src", "srcset", "sizes", "crossorigin"],
           })
           const cleanups = [
             on(img, "load", (event) => report("loaded", "image-load", event)),
             on(img, "error", (event) => report("error", "image-error", event)),
-            () => observer.disconnect(),
+            on(img, "loadstart", check),
+            () => observer?.disconnect(),
           ]
           return () => {
             cleanups.forEach((cleanup) => cleanup())
@@ -173,6 +178,9 @@ const avatarPrimitive = /* @__PURE__ */ definePrimitive({
         // An image removed from the page, like a web component's <img>,
         // which nothing unbinds, takes its status with it.
         watchImageRemoval(root: HTMLElement) {
+          if (typeof MutationObserver === "undefined") {
+            return () => {}
+          }
           const observer = new MutationObserver(() => {
             if (store.get().loadingStatus !== "idle" && !element("image")) {
               report("idle", "src-change")
