@@ -40,6 +40,7 @@ import {
   type HostElement,
   hostDocument,
 } from "./host-element"
+import { textOf } from "./children"
 import { toNativeProps } from "./native-props"
 import {
   mergeProps,
@@ -71,6 +72,9 @@ const sourceOf: Record<string, "keyboard" | "touch"> = {
 const host = { by: "framework", attaches: "all" } as const
 
 const hosts = new WeakMap<Part, HostElement>()
+
+// The host a part renders inside, for `contains`: an item is inside its menu.
+const HostParent = React.createContext<HostElement | null>(null)
 
 function hostOf(part: Part) {
   let element = hosts.get(part)
@@ -506,6 +510,11 @@ function elementProps(
     attrs(part, props as never, state),
     (name) => user[name] != null
   )
+  element.id = own.id ?? ""
+  element.role = own.role
+  if (typeof user.children !== "function") {
+    element.textContent = textOf(user.children)
+  }
   return mergeProps(handlers, user, toNativeProps(own), {
     nativeID: user.nativeID ?? user.id,
     ref: heldRef(part),
@@ -770,19 +779,50 @@ type Scopes = {
   keyed: Set<string>
 }
 const scopes = new WeakMap<Primitive, Scopes>()
+const everyScope = new Set<Scopes>()
 function scopeOf(primitive: Primitive) {
   let scope = scopes.get(primitive)
   if (!scope) {
-    scopes.set(
-      primitive,
-      (scope = {
-        context: React.createContext<Scope | null>(null),
-        provides: new Set(),
-        keyed: new Set(),
-      })
-    )
+    scope = {
+      context: React.createContext<Scope | null>(null),
+      provides: new Set(),
+      keyed: new Set(),
+    }
+    scopes.set(primitive, scope)
+    everyScope.add(scope)
   }
   return scope
+}
+
+/**
+ * For content that renders somewhere else in the tree, like a popup in its
+ * host: reads every primitive's scope at the call site, and returns what
+ * wraps the content in them again, so its parts still find their root.
+ */
+function useScopeWrapper() {
+  const provided: [React.Context<Scope | null>, Scope][] = []
+  for (const { context } of everyScope) {
+    const scope = React.use(context)
+    if (scope) {
+      provided.push([context, scope])
+    }
+  }
+  return (node: React.ReactNode) =>
+    provided.reduce(
+      (inner, [context, scope]) => (
+        <context.Provider value={scope}>{inner}</context.Provider>
+      ),
+      node
+    )
+}
+
+/** The element core binds for the part `usePart` renders for these arguments. */
+function hostElementOf<P extends Primitive, S extends SlotName<P>>(
+  handle: PrimitiveHandle<P>,
+  slot: S,
+  props: PropsOf<P, S>
+) {
+  return hostOf(handle.instance.part(slot, props, true))
 }
 
 /**
@@ -873,6 +913,7 @@ function usePart<P extends Primitive, S extends SlotName<P>, T extends Tag>(
     )
   }
   const { render, ...rest } = props
+  const parentHost = React.useContext(HostParent)
   // An instance a part renders with its handle, like a root's, reaches the parts inside it.
   const own = React.useMemo<Scope>(
     () => ({ handle: owner, around: {} }),
@@ -955,7 +996,13 @@ function usePart<P extends Primitive, S extends SlotName<P>, T extends Tag>(
     },
     provided.shown
   )
-  const element = merged ? renderElement(tag, merged, render, state) : null
+  const partHost = hostOf(part)
+  partHost.parent = parentHost
+  const element = merged ? (
+    <HostParent.Provider value={partHost}>
+      {renderElement(tag, merged, render, state)}
+    </HostParent.Provider>
+  ) : null
   if (merged) {
     reused.set(part, {
       shows: new WeakSet([shown]),
@@ -1244,6 +1291,7 @@ export {
   createParts,
   extendHandle,
   HandleScope,
+  hostElementOf,
   mergeProps,
   mergeRefs,
   type GenericPartComponent,
@@ -1263,4 +1311,5 @@ export {
   useNearest,
   usePart,
   usePrimitive,
+  useScopeWrapper,
 }

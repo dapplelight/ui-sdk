@@ -6,7 +6,13 @@ import {
   type ReactTestRenderer,
 } from "react-test-renderer"
 
-Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
+// React Native has frames; Node doesn't.
+Object.assign(globalThis, {
+  IS_REACT_ACT_ENVIRONMENT: true,
+  requestAnimationFrame: (run: (time: number) => void) =>
+    setTimeout(() => run(performance.now()), 5),
+  cancelAnimationFrame: (id: ReturnType<typeof setTimeout>) => clearTimeout(id),
+})
 
 let renderer: ReactTestRenderer | undefined
 

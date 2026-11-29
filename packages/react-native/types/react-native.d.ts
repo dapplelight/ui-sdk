@@ -8,6 +8,18 @@ declare module "react-native" {
     nativeID?: string
     role?: string
     focusable?: boolean
+    pointerEvents?: "auto" | "none" | "box-none" | "box-only"
+    importantForAccessibility?: "auto" | "yes" | "no" | "no-hide-descendants"
+    accessibilityElementsHidden?: boolean
+    accessibilityViewIsModal?: boolean
+    onLayout?: (event: {
+      nativeEvent: {
+        layout: { x: number; y: number; width: number; height: number }
+      }
+    }) => void
+    onTouchStartCapture?: (event: TouchEvent) => void
+    onTouchEndCapture?: (event: TouchEvent) => void
+    onKeyDown?: (event: unknown) => void
     accessibilityState?: {
       checked?: boolean | "mixed"
       disabled?: boolean
@@ -27,8 +39,24 @@ declare module "react-native" {
     onKeyDown?: (event: unknown) => void
     onKeyUp?: (event: unknown) => void
   }
+  type TouchEvent = {
+    nativeEvent: { pageX: number; pageY: number; touches?: unknown[] }
+  }
+  const BackHandler: {
+    addEventListener: (
+      type: "hardwareBackPress",
+      handler: () => boolean
+    ) => { remove: () => void }
+  }
+  const AppState: {
+    addEventListener: (
+      type: "change",
+      listener: (state: string) => void
+    ) => { remove: () => void }
+  }
+  function useWindowDimensions(): { width: number; height: number }
   const View: React.ComponentType<ViewProps>
   const Pressable: React.ComponentType<PressableProps>
   const Text: React.ComponentType<ViewProps>
-  export { Pressable, Text, View }
+  export { AppState, BackHandler, Pressable, Text, useWindowDimensions, View }
 }
