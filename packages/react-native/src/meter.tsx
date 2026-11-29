@@ -1,6 +1,7 @@
 import { meter, type MeterValueState } from "@ui-sdk/core/meter"
+import type * as React from "react"
 import { Text, View } from "react-native"
-import { createParts, type PartProps } from "./use-primitive"
+import { createParts } from "./use-primitive"
 
 const parts = createParts(meter, {
   root: View,
@@ -43,7 +44,7 @@ const text = (state: MeterValueState) => state.text
 function MeterValue({
   children = text,
   ...props
-}: PartProps<Text, MeterValueState>) {
+}: React.ComponentProps<typeof parts.Value>) {
   return <parts.Value {...props}>{children}</parts.Value>
 }
 

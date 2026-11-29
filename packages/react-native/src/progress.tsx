@@ -1,6 +1,7 @@
 import { progress, type ProgressValueState } from "@ui-sdk/core/progress"
+import type * as React from "react"
 import { Text, View } from "react-native"
-import { createParts, type PartProps } from "./use-primitive"
+import { createParts } from "./use-primitive"
 
 const parts = createParts(progress, {
   root: View,
@@ -43,7 +44,7 @@ const text = (state: ProgressValueState) => state.text
 function ProgressValue({
   children = text,
   ...props
-}: PartProps<Text, ProgressValueState>) {
+}: React.ComponentProps<typeof parts.Value>) {
   return <parts.Value {...props}>{children}</parts.Value>
 }
 
