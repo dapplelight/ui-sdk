@@ -37,6 +37,7 @@
     "./primitive": "./src/primitive.ts",
     "./progress": "./src/progress.tsx",
     "./radio": "./src/radio.tsx",
+    "./segmented-control": "./src/segmented-control.tsx",
     "./separator": "./src/separator.tsx",
     "./switch": "./src/switch.tsx",
     "./tabs": "./src/tabs.tsx",
@@ -103,6 +104,10 @@
       "./radio": {
         "types": "./dist/radio.d.ts",
         "default": "./dist/radio.js"
+      },
+      "./segmented-control": {
+        "types": "./dist/segmented-control.d.ts",
+        "default": "./dist/segmented-control.js"
       },
       "./separator": {
         "types": "./dist/separator.d.ts",

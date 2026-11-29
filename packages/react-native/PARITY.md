@@ -792,6 +792,38 @@ A source changed to nothing after it loaded isn't noticed: there is no `loadstar
 
 Counts: 16 spec cases, 8 pass, 0 partial, 8 skip, 0 fail. 17 tests in `test/avatar.test.tsx`, 9 pass and 8 skipped with a reason.
 
+## Segmented control: `tests/specs/segmented-control*.spec.ts`
+
+A radio group drawn as buttons, so it reuses Radio's native mapping: `SegmentedControl` is a `View` with the radiogroup role, `SegmentedControlItem` a `Pressable` radio, and a hardware keyboard moves between items. There is no hidden native input, so `name`, `form` and `required` are accepted and ignored, as in Radio.
+
+`SegmentedControlIndicator` draws nothing. As in Tabs, core's bind, which writes CSS variables, is skipped for it, and its `style` and `children` functions get `left`, `top`, `width`, `height` and `visible` from the items' `onLayout`. The `direction` it reports (`left`, `right`, `up`, `down` or `none`) is worked out in the adapter from those boxes, since core works it out inside the bind that is skipped.
+
+| Spec case                                                                                         | Result  | Native test or reason                                                                                 |
+| ------------------------------------------------------------------------------------------------- | ------- | ----------------------------------------------------------------------------------------------------- |
+| the default item is checked, and only that one                                                    | pass    | same title                                                                                            |
+| clicking an item checks it and says why                                                           | pass    | same title, reason `item-press`                                                                       |
+| clicking a disabled item does nothing                                                             | pass    | same title                                                                                            |
+| a change can be cancelled                                                                         | pass    | same title                                                                                            |
+| a controller checks an item                                                                       | pass    | same title                                                                                            |
+| Tab lands on the checked item, and the next Tab leaves                                            | partial | Asserts only that the checked item alone is `focusable`. The OS owns focus order                      |
+| arrow keys on both axes check the next item, skip disabled ones and wrap                          | pass    | same title, from `onKeyDown` with focus read from the host's `focus()` calls                          |
+| a segmented control is horizontal unless it says otherwise                                        | partial | `aria-orientation` and `data-orientation` are dropped, so the test reads `orientation` from the state |
+| a vertical segmented control reports it                                                           | partial | same, with `orientation="vertical"`                                                                   |
+| with followHover, the indicator follows the hovered item and goes back when the pointer leaves    | skip    | No hover. `followHover` is accepted and ignored                                                       |
+| the indicator covers the checked item                                                             | pass    | same title: boxes from the items' `onLayout`                                                          |
+| the indicator follows the checked item                                                            | pass    | same title                                                                                            |
+| the indicator says which way the checked item moved, and none at first                            | pass    | same title: `none`, `right`, `left`                                                                   |
+| the indicator covers the checked item in a vertical control                                       | pass    | same title, with `down` for the move                                                                  |
+| the indicator matches items with fractional widths exactly                                        | skip    | CSS pixel rounding                                                                                    |
+| a scaled ancestor doesn't move the indicator off fractional items                                 | skip    | A CSS transform                                                                                       |
+| with nothing checked, the indicator has no box                                                    | pass    | same title: `visible` is false                                                                        |
+| forms: the checked value submits under the control's name, a form reset, a disabled control (3)   | skip    | There is no form                                                                                      |
+| ssr: hydrates without mismatches, the default item is checked, the indicator's `data-visible` (3) | skip    | There is no server rendering                                                                          |
+
+Beyond the spec: a segmented control has the radiogroup role.
+
+Counts: 23 spec cases, 11 pass, 3 partial, 9 skip, 0 fail. 24 tests in `test/segmented-control.test.tsx`, 15 pass and 9 skipped with a reason.
+
 ## Hardware keys on a device
 
 The parts take `onKeyDown` and `onKeyUp`, the only key props React Native 0.86 has on `View` and `Pressable`. It has no `keyDownEvents`: that prop belongs to the macOS and Windows forks. The tests send those events directly, so they pass whether or not a device delivers any.
@@ -865,7 +897,7 @@ Statuses: done, next (maps directly, copy Switch), needs native design (an open 
 | rating            | next                                          |
 | resizable         | needs native design (pointer drag)            |
 | scroll-area       | needs native design (wraps ScrollView)        |
-| segmented-control | next                                          |
+| segmented-control | done                                          |
 | select            | needs native design (popup, sheet)            |
 | separator         | done                                          |
 | slider            | needs native design (pan gesture)             |
