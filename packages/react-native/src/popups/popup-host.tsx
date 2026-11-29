@@ -116,9 +116,15 @@ function Layer({ entry }: { entry: Entry }) {
         pointerEvents={placed ? "auto" : "none"}
         style={{
           position: "absolute",
-          left: entry.at?.x ?? 0,
-          top: entry.at?.y ?? 0,
+          left: 0,
+          top: 0,
           opacity: placed ? 1 : 0,
+          // As a left offset it would shrink the popup to the room left of it, so it would
+          // measure small and never flip.
+          transform: [
+            { translateX: entry.at?.x ?? 0 },
+            { translateY: entry.at?.y ?? 0 },
+          ],
         }}
       >
         {entry.element}

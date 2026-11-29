@@ -22,18 +22,26 @@ import {
   key,
   need,
   placedAt,
+  popupBox,
   press,
   settle,
   size,
   touch,
 } from "./menu-helpers"
-import { focusLog, pressBack, setAppState, windowRects } from "./recorders"
+import {
+  focusLog,
+  pressBack,
+  setAppState,
+  setScreen,
+  windowRects,
+} from "./recorders"
 
 vi.mock("../src/host-element", async (original) =>
   (await import("./recorders")).recording(await original())
 )
 
 afterEach(async () => {
+  setScreen({ width: 400, height: 800 })
   focusLog.length = 0
   await cleanup()
 })
@@ -330,6 +338,21 @@ test("submenus open to the side and flip when there is no room", async () => {
   await press(root, "Share")
   await size(root, "Share menu", 140, 100)
   expect(placedAt(root, "Share menu")).toMatchObject({ left: 160, top: 300 })
+})
+
+test("a popup placed past the window's right edge flips and is not laid out from that edge", async () => {
+  setScreen({ width: 411, height: 800 })
+  layOut({ Share: [300, 300, 164, 30], More: [300, 340, 164, 30] })
+  const { root } = await render(<FileMenu />)
+  await press(root, "File")
+  await size(root, "File menu", 120, 400)
+  await press(root, "Share")
+  await size(root, "Share menu", 164, 100)
+  await press(root, "More")
+  await size(root, "More menu", 120, 60)
+  const { left } = placedAt(root, "More menu")!
+  expect(left + 120).toBeLessThanOrEqual(411)
+  expect(popupBox(root, "More menu")).toMatchObject({ left: 0, top: 0 })
 })
 
 test("the popup stays mounted while it animates out", async () => {

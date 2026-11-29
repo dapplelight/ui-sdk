@@ -71,14 +71,31 @@ const size = (
     nativeEvent: { layout: { x: 0, y: 0, width, height } },
   }).then(() => settle())
 
-// Where the host put a popup: the style of the view around its content.
-function placedAt(root: TestInstance, label: string) {
+// The style of the view the host puts around a popup's content.
+function popupBox(root: TestInstance, label: string) {
   for (let node = need(root, label).parent; node; node = node.parent) {
     const style = node.props.style
     if (typeof node.type === "string" && style?.position === "absolute") {
-      return style as { left: number; top: number; opacity: number }
+      return style as {
+        left: number
+        top: number
+        opacity: number
+        transform: [{ translateX: number }, { translateY: number }]
+      }
     }
   }
+}
+
+// Where the host put a popup in the window.
+function placedAt(root: TestInstance, label: string) {
+  const box = popupBox(root, label)
+  return (
+    box && {
+      left: box.transform[0].translateX,
+      top: box.transform[1].translateY,
+      opacity: box.opacity,
+    }
+  )
 }
 
 export {
@@ -90,6 +107,7 @@ export {
   key,
   need,
   placedAt,
+  popupBox,
   press,
   settle,
   size,
