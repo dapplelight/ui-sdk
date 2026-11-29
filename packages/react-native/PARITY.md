@@ -581,6 +581,90 @@ Counts: 69 spec cases, 23 pass, 5 partial, 41 skip, 0 fail. 34 tests in `test/ac
 
 The panel is the same problem as Collapsible's: core's panel binding writes `--accordion-panel-height` and `--accordion-panel-width` through the DOM and waits on `getAnimations()`, so it never gets a ref to run on. `AccordionPanel` renders a plain `View` with the same `PanelView` Collapsible uses, and a panel opens and closes at once.
 
+## Popover: `tests/specs/popover*.spec.ts`
+
+Popover renders in a `PopupHost` through the native driver, as Menu does. Its tests use `test/popover-fixture.tsx` (the title, description, a text field, Save and Close) and Menu's helpers.
+
+| Spec case                                                                                    | Result  | Native test or reason                                                                                              |
+| -------------------------------------------------------------------------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------ |
+| **popover.spec.ts: trigger**                                                                 |         |                                                                                                                    |
+| reflects the open state                                                                      | pass    | same title, as `accessibilityState.expanded`                                                                       |
+| click opens the popover                                                                      | pass    | same title                                                                                                         |
+| click on the open trigger closes the popover                                                 | pass    | same title                                                                                                         |
+| Enter and Space open the popover (one declared test)                                         | pass    | `Enter opens the popover` and `Space opens the popover`                                                            |
+| the popover closes when its trigger stops rendering, and stays closed when it's back         | skip    | The spec hides the trigger with CSS `display`                                                                      |
+| points to the popover it controls while open                                                 | skip    | There is no `aria-controls` on a native host                                                                       |
+| **focus**                                                                                    |         |                                                                                                                    |
+| opening moves focus to the first focusable element                                           | partial | Focus goes to the popover itself, `opening moves focus to the popover itself`. See the open question below         |
+| each time focus moves in, the popover is named by its title and described by its description | partial | `the popover is named by its title`: `accessibilityLabelledBy` names it. There is no `aria-describedby` natively   |
+| Tab moves through the popover in order                                                       | skip    | The OS owns focus order                                                                                            |
+| Shift+Tab from the first element returns focus to the trigger                                | skip    | The OS owns focus order                                                                                            |
+| Tab from the last element moves focus to the element after the trigger                       | skip    | The OS owns focus order                                                                                            |
+| focus leaving the popover closes it                                                          | skip    | The OS owns focus order                                                                                            |
+| Escape closes the popover and returns focus to the trigger                                   | pass    | same title, through the content's `onKeyDown`                                                                      |
+| an ancestor hears Escape already handled                                                     | skip    | A DOM `keydown` that bubbles to an ancestor                                                                        |
+| Escape after a click returns focus to the trigger                                            | pass    | `Escape after a press returns focus to the trigger`                                                                |
+| the close button closes the popover and returns focus to the trigger                         | pass    | same title                                                                                                         |
+| with initial focus none, opening leaves focus on the trigger                                 | pass    | same title                                                                                                         |
+| a virtual click from a screen reader moves focus into the popover                            | skip    | There is no virtual click                                                                                          |
+| a touch press focuses the popover itself, so no on-screen keyboard appears                   | pass    | `opening moves focus to the popover itself`. It is the native default                                              |
+| closing after the trigger is gone moves focus to the element after where it was              | skip    | There is no document order after a trigger leaves                                                                  |
+| pressing a button inside keeps the popover open                                              | pass    | same title                                                                                                         |
+| **dismissal**                                                                                |         |                                                                                                                    |
+| clicking outside closes the popover                                                          | pass    | same title, with a touch the host watches                                                                          |
+| clicking inside the popover keeps it open                                                    | pass    | same title                                                                                                         |
+| an outside press reaches what it hits                                                        | skip    | The host never claims a touch. `test/popup-driver.native.test.tsx` covers it                                       |
+| a press on empty space returns focus to the trigger                                          | pass    | same title                                                                                                         |
+| Escape while an input method is composing text leaves the popover open                       | skip    | There is no composition event                                                                                      |
+| pressing a scrollbar outside the popover leaves it open                                      | skip    | There is no scrollbar                                                                                              |
+| three cases with a button in a shadow root                                                   | skip    | There are no shadow roots                                                                                          |
+| switching windows leaves the popover open                                                    | pass    | same title: the app going to the background leaves a popover open, unlike a menu                                   |
+| **not dismissible**                                                                          |         |                                                                                                                    |
+| Escape reports an attempt and keeps it open                                                  | pass    | `Escape reports an attempt and keeps it open when it is not dismissible`                                           |
+| an outside press reports an attempt and keeps it open                                        | pass    | same, for an outside press                                                                                         |
+| the trigger and the close button still close it                                              | pass    | same title                                                                                                         |
+| **modal**                                                                                    |         |                                                                                                                    |
+| with modal true or trap-focus, Tab stays inside the popover                                  | skip    | The OS owns focus order, and core's trap walks child elements. Open question below                                 |
+| with modal true, an outside press only closes the popover                                    | pass    | same title                                                                                                         |
+| with modal true, the page doesn't scroll while open                                          | skip    | There is no page scroll lock                                                                                       |
+| **hover** (7 cases)                                                                          | skip    | No hover on a touch screen. `openOnHover` is accepted and does nothing                                             |
+| **positioning**                                                                              |         |                                                                                                                    |
+| the popover opens below the trigger                                                          | pass    | same title, from `measureInWindow` and the popup's `onLayout`. `data-side` has no native form                      |
+| the popover sits on whole pixels beside a trigger that doesn't                               | skip    | CSS pixel rounding                                                                                                 |
+| the popover flips above the trigger when there is no room below                              | pass    | same title                                                                                                         |
+| a popover above its trigger stays against it as its content grows                            | skip    | Not ported                                                                                                         |
+| the popover opens on the requested side                                                      | pass    | same title                                                                                                         |
+| the popover follows its trigger when the page scrolls                                        | skip    | There is no page scroll. The driver places again on resize and rotation                                            |
+| the popover exposes the space it has as CSS variables                                        | skip    | No CSS variables on native                                                                                         |
+| the arrow points at the middle of the trigger, and the arrow isn't clipped (2 cases)         | skip    | Not ported. The arrow part is rendered, with no offset variable                                                    |
+| **nested popovers**                                                                          |         |                                                                                                                    |
+| using a nested popover keeps both open                                                       | pass    | same title                                                                                                         |
+| Escape closes only the nested popover and returns focus to its trigger                       | partial | Only the nested popover closes, but focus never lands on its trigger. Open question below                          |
+| clicking outside closes every popover                                                        | pass    | same title                                                                                                         |
+| **a menu inside the popover** (3 cases)                                                      | skip    | Not ported yet                                                                                                     |
+| **animation** (8 cases)                                                                      | skip    | CSS transitions and keyframes. A host's `exitDuration` keeps a popup for an exit the app animates                  |
+| **top layer** (2 cases)                                                                      | skip    | There is no top layer or portal container. `PopupHost` is the container                                            |
+| inline content stays where it renders, and the page places it                                | skip    | Not ported. `inline` is accepted and renders in place                                                              |
+| **other popover files**                                                                      |         |                                                                                                                    |
+| popover.enhancements: a controller opens the popover from anywhere and moves focus in        | partial | `a controller opens and closes the popover from anywhere`. Focus moves to the popover itself                       |
+| popover.enhancements: the other 17 cases (arrow offset, shortcuts, hover Tab, inert page)    | skip    | They need CSS variables, Tab, hover, a document or web components. The shortcut cases need a document key listener |
+| popover.payload (6 cases)                                                                    | skip    | Not ported                                                                                                         |
+| popover.render (4 cases)                                                                     | skip    | They render a heading, a link or a class name. Not ported for the state function                                   |
+| popover.a11y: named by its title and described by its description                            | partial | See the focus case above                                                                                           |
+| popover.a11y: 3 axe audits, trigger advertises a dialog, modal marking, accessibility tree   | skip    | axe reads a DOM. `aria-haspopup` has no native form                                                                |
+| popover.kitchen-sink, sr (2 cases), rtl (2 cases), ssr (4 cases)                             | skip    | A web page, a screen reader, `dir` and server rendering                                                            |
+
+Counts: 113 spec cases, 23 pass, 5 partial, 85 skip, 0 fail. 34 tests in `test/popover.test.tsx`, 28 pass, and 6 skipped with a reason.
+
+Open questions, with what the adapter does now:
+
+- **Focus into a popover.** Core's `"auto"` initial focus and the modal focus trap find controls by walking child elements, and a native host tree has none. `PopoverContent` defaults `initialFocus` to `"content"`, so focus lands on the popover itself. Moving focus to the first control, and a real trap for `modal`, need a design for how a native app names its controls. Only the non-modal case is done: `modal` closes on an outside press and hides the app from assistive technology, as Menu's does.
+- **Escape.** Core hears Escape on the document. `PopoverContent` passes a `keydown` that reaches the popup's content on to the host's Escape handling and stops it there, so a nested popover closes alone.
+- **Focus back to a nested trigger.** After Escape closes a nested popover, the parent keeps focus and the nested trigger never gets it.
+- **Shortcuts.** `PopoverShortcut` renders the keys, but binding the trigger's shortcut needs a document key listener, so it does nothing natively.
+
+`container` is accepted and ignored on `Popover` and `PopoverContent`: a `PopupHost` is where it renders.
+
 ## Hardware keys on a device
 
 The parts take `onKeyDown` and `onKeyUp`, the only key props React Native 0.86 has on `View` and `Pressable`. It has no `keyDownEvents`: that prop belongs to the macOS and Windows forks. The tests send those events directly, so they pass whether or not a device delivers any.
@@ -648,7 +732,7 @@ Statuses: done, next (maps directly, copy Switch), needs native design (an open 
 | otp-input         | needs native design (TextInput)               |
 | pagination        | next                                          |
 | password-input    | needs native design (TextInput)               |
-| popover           | next (renders in PopupHost, copy Menu)        |
+| popover           | done                                          |
 | progress          | done                                          |
 | radio             | done                                          |
 | rating            | next                                          |
