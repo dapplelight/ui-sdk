@@ -32,6 +32,7 @@
     "./label": "./src/label.tsx",
     "./menu": "./src/menu.tsx",
     "./meter": "./src/meter.tsx",
+    "./pagination": "./src/pagination.tsx",
     "./popover": "./src/popover.tsx",
     "./popup-host": "./src/popups/popup-host.tsx",
     "./primitive": "./src/primitive.ts",
@@ -85,6 +86,10 @@
       "./meter": {
         "types": "./dist/meter.d.ts",
         "default": "./dist/meter.js"
+      },
+      "./pagination": {
+        "types": "./dist/pagination.d.ts",
+        "default": "./dist/pagination.js"
       },
       "./popover": {
         "types": "./dist/popover.d.ts",

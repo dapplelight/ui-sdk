@@ -20,6 +20,8 @@ const stateNames: Record<string, string> = {
   "aria-pressed": "checked",
   "aria-disabled": "disabled",
   "aria-selected": "selected",
+  // The current page or step is the nearest native has to "selected".
+  "aria-current": "selected",
   "aria-expanded": "expanded",
   "aria-busy": "busy",
 }
@@ -29,7 +31,9 @@ const hiddenStyle = { display: "none" } as const
 function stateValue(name: string, value: string) {
   return name === "aria-checked" && value === "mixed"
     ? "mixed"
-    : value === "true"
+    : name === "aria-current"
+      ? value !== "false"
+      : value === "true"
 }
 
 /**

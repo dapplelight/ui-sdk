@@ -30,6 +30,7 @@ Import each component from its own entry.
 - `Avatar`, `AvatarImage` and `AvatarFallback` from from `@ui-sdk/react-native/avatar`
 - `SegmentedControl`, `SegmentedControlItem` and `SegmentedControlIndicator` from from `@ui-sdk/react-native/segmented-control`
 - `Toolbar`, `ToolbarButton`, `ToolbarGroup` and `ToolbarSeparator` (no link or input) from from `@ui-sdk/react-native/toolbar`
+- `Pagination`, `PaginationList`, `PaginationItem`, `PaginationLink`, `PaginationPrevious`, `PaginationNext`, `PaginationFirst`, `PaginationLast` and `PaginationEllipsis` from `@ui-sdk/react-native/pagination`
 
 ```tsx
 import { Text } from "react-native"
