@@ -105,4 +105,82 @@ function layOut(rects: Record<string, [number, number, number, number]> = {}) {
   }
 }
 
-export { FileMenu, Item, layOut, mark }
+function CasesMenu({
+  log,
+  expose,
+}: {
+  log: string[]
+  expose?: (set: (value: string) => void) => void
+}) {
+  const [side, setSide] = React.useState("left")
+  expose?.(setSide)
+  return (
+    <PopupHost>
+      <Menu>
+        <MenuTrigger aria-label="Edit">Edit</MenuTrigger>
+        <MenuContent aria-label="Edit menu">
+          <Item
+            name="Zoom"
+            closeOnSelect={false}
+            onSelect={() => log.push("zoom")}
+          />
+          <Item
+            name="Pin"
+            onSelect={(event: Event) => {
+              log.push("pin")
+              event.preventDefault()
+            }}
+          />
+          <MenuCheckboxItem
+            value="autosave"
+            aria-label="Autosave"
+            closeOnSelect
+            onCheckedChange={(on) => log.push(`autosave:${on}`)}
+          >
+            Autosave
+          </MenuCheckboxItem>
+          <MenuCheckboxItem
+            value="pinned"
+            aria-label="Pinned"
+            checked
+            onCheckedChange={(on) => log.push(`pinned:${on}`)}
+          >
+            Pinned
+          </MenuCheckboxItem>
+          <MenuRadioGroup
+            name="side"
+            value={side}
+            onValueChange={(value) => {
+              log.push(`side:${value}`)
+              setSide(value)
+            }}
+          >
+            <MenuRadioItem value="left" aria-label="Left">
+              Left
+            </MenuRadioItem>
+            <MenuRadioItem value="right" aria-label="Right">
+              Right
+            </MenuRadioItem>
+          </MenuRadioGroup>
+          <MenuSub>
+            <MenuSubTrigger aria-label="Locked" disabled>
+              Locked
+            </MenuSubTrigger>
+            <MenuSubContent aria-label="Locked menu">
+              <Item name="Never" />
+            </MenuSubContent>
+          </MenuSub>
+          <MenuSub loop={false}>
+            <MenuSubTrigger aria-label="Zones">Zones</MenuSubTrigger>
+            <MenuSubContent aria-label="Zones menu">
+              <Item name="East" />
+              <Item name="West" />
+            </MenuSubContent>
+          </MenuSub>
+        </MenuContent>
+      </Menu>
+    </PopupHost>
+  )
+}
+
+export { CasesMenu, FileMenu, Item, layOut, mark }

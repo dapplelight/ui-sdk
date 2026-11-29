@@ -53,7 +53,10 @@ const BackHandler = {
     backHandlers.push(handler)
     return {
       remove() {
-        backHandlers.splice(backHandlers.indexOf(handler), 1)
+        const at = backHandlers.indexOf(handler)
+        if (at >= 0) {
+          backHandlers.splice(at, 1)
+        }
       },
     }
   },
