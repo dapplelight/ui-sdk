@@ -325,6 +325,39 @@ Counts: 50 spec cases, 13 pass, 3 partial, 34 skip, 0 fail. 50 tests in `test/co
 
 **Animation.** Core's panel binding measures and animates height through CSS variables and the DOM (`document`, `getBoundingClientRect` sizes, `getAnimations`), none of which a native host has, so `CollapsiblePanel` takes no ref and the binding doesn't run. The panel opens and closes at once, `onOpenChangeComplete` never fires, and focus doesn't move to the trigger when the panel closes around it. An app that wants an exit animation drives it from the open state a style function gets. Open for a native design: a binding for a native panel that waits for the app's animation.
 
+## Checkbox: `tests/specs/checkbox*.spec.ts`
+
+| Spec case                                                                 | Result  | Native test or reason                                                                                              |
+| ------------------------------------------------------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------ |
+| **checkbox.spec.ts**                                                      |         |                                                                                                                    |
+| clicking toggles it                                                       | pass    | same title                                                                                                         |
+| clicking its label toggles it                                             | skip    | There is no `<label>`. A native label is a `Pressable` the app wraps around the checkbox, which the app owns       |
+| clicking a label around it toggles it once                                | skip    | There is no `<label>`                                                                                              |
+| Space toggles it                                                          | pass    | same title, through `onKeyDown` and `onKeyUp`                                                                      |
+| Enter submits the form and never toggles it                               | partial | Never toggling passes. Submitting is skipped: there is no form                                                     |
+| Tab moves through checkboxes in order                                     | skip    | The OS owns focus order                                                                                            |
+| the indicator shows only while checked                                    | pass    | same title                                                                                                         |
+| a change can be cancelled                                                 | pass    | same title                                                                                                         |
+| a controlled checkbox follows its value                                   | pass    | same title                                                                                                         |
+| a read-only checkbox can be focused but not changed                       | partial | Presses and Space change nothing and report nothing. Focus is not asserted, and `aria-readonly` has no native form |
+| exit keyframes keyed on data-unchecked play before the indicator unmounts | skip    | There is no CSS and no exit animation. The indicator leaves at once                                                |
+| an infinite exit animation still unmounts the indicator                   | skip    | There is no exit animation                                                                                         |
+| **checkbox.group.spec.ts**                                                |         |                                                                                                                    |
+| the group is named by its label                                           | pass    | same title                                                                                                         |
+| starts on its default value                                               | pass    | same title                                                                                                         |
+| checking a checkbox adds its value to the group                           | pass    | same title                                                                                                         |
+| every checked value submits under the group's name, in order              | partial | The order of the reported value passes. Nothing submits: there is no form                                          |
+| a reset returns to the default value                                      | partial | Sets the value through a group controller. There is no form to reset                                               |
+| is mixed while some checkboxes are checked                                | pass    | same title, under `parent checkbox`                                                                                |
+| checks every checkbox from mixed, then unchecks them all                  | pass    | same title                                                                                                         |
+| is checked once every checkbox is                                         | pass    | same title                                                                                                         |
+| submits nothing itself                                                    | partial | The parent has no `name`. There is no form to read                                                                 |
+| a required group blocks submission until one is checked                   | skip    | There is no form to block                                                                                          |
+
+Beyond the spec: disabled (state and press ignored), starting indeterminate, `name`, `value` and `form` accepted and ignored, and a style function of the state.
+
+Counts: 22 spec cases, 11 pass, 5 partial, 6 skip, 0 fail. 26 tests in `test/checkbox.test.tsx`, 20 pass, and 6 skipped with a reason.
+
 ## Hardware keys on a device
 
 The parts take `onKeyDown` and `onKeyUp`, the only key props React Native 0.86 has on `View` and `Pressable`. It has no `keyDownEvents`: that prop belongs to the macOS and Windows forks. The tests send those events directly, so they pass whether or not a device delivers any.
@@ -354,7 +387,7 @@ Vitest can't load `react-native` as is, so `test/setup.mjs` does what the Jest p
 - A Node hook compiles React Native's Flow source with `@react-native/babel-preset` and picks the `.ios.js` file where React Native has one.
 - Native modules are stubbed through `__turboModuleProxy`. The native View and ScrollView components are plain hosts, the scroll commands do nothing, and `InitializeCore` and the native renderer are skipped, since they swap in timers that never fire.
 
-Real React Native moves `aria-label` to `accessibilityLabel` on the host and keeps no `disabled` prop there, so the tests read those. Test-renderer hosts have no native methods, so `test/recorders.ts` gives each attached host `focus()`, `scrollTo()` and `measureInWindow()` recorders. A scroll view or a popup content view declines RNTL's `fire` for keys and scroll events, so those tests use `call`, and `layout` sends a layout event to the measured element only. A string child needs a `Text` on real React Native, so the fixtures and the data menu wrap labels in one.
+Real React Native moves `aria-label` to `accessibilityLabel` on the host and keeps no `disabled` prop there, so the tests read those. Test-renderer hosts have no native methods, so `test/recorders.ts` gives each attached host `focus()`, `scrollTo()` and `measureInWindow()` recorders. A scroll view or a popup content view declines RNTL's `fire` for keys and scroll events, so those tests use `call`, and `layout` sends a layout event to the measured element only. `requestAnimationFrame` is defined as `InitializeCore` would, for the checkbox indicator's enter animation. A string child needs a `Text` on real React Native, so the fixtures and the data menu wrap labels in one.
 
 ## Components
 
@@ -368,7 +401,7 @@ Statuses: done, next (maps directly, copy Switch), needs native design (an open 
 | button            | next                                          |
 | calendar          | next                                          |
 | carousel          | needs native design (scroll and gesture)      |
-| checkbox          | next                                          |
+| checkbox          | done                                          |
 | collapsible       | done                                          |
 | color-picker      | needs native design (pointer drag)            |
 | combobox          | needs native design (popup)                   |

@@ -23,6 +23,7 @@
   },
   "bugs": "https://github.com/vercel-labs/ui/issues",
   "exports": {
+    "./checkbox": "./src/checkbox.tsx",
     "./collapsible": "./src/collapsible.tsx",
     "./menu": "./src/menu.tsx",
     "./popup-host": "./src/popups/popup-host.tsx",
@@ -36,6 +37,10 @@
   ],
   "publishConfig": {
     "exports": {
+      "./checkbox": {
+        "types": "./dist/checkbox.d.ts",
+        "default": "./dist/checkbox.js"
+      },
       "./collapsible": {
         "types": "./dist/collapsible.d.ts",
         "default": "./dist/collapsible.js"

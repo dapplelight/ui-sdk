@@ -88,4 +88,7 @@ Object.assign(globalThis, {
   __DEV__: true,
   __turboModuleProxy: nativeModule,
   __fbBatchedBridgeConfig: { remoteModuleConfig: [], localModulesConfig: [] },
+  // InitializeCore defines these on a device, and it is skipped here.
+  requestAnimationFrame: (run) => setTimeout(() => run(Date.now()), 0),
+  cancelAnimationFrame: (id) => clearTimeout(id),
 })

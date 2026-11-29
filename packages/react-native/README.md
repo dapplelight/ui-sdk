@@ -15,6 +15,7 @@ Import each component from its own entry.
 - `Switch` and `SwitchThumb` from `@ui-sdk/react-native/switch`
 - `Tabs`, `TabsList`, `TabsTab`, `TabsPanel` and `TabsIndicator` from `@ui-sdk/react-native/tabs`
 - `Collapsible`, `CollapsibleTrigger` and `CollapsiblePanel` from `@ui-sdk/react-native/collapsible`
+- `Checkbox`, `CheckboxIndicator` and `CheckboxGroup` from `@ui-sdk/react-native/checkbox`
 - `Menu` and its parts from `@ui-sdk/react-native/menu`
 
 ```tsx
