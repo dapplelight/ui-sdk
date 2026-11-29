@@ -25,6 +25,7 @@ Import each component from its own entry.
 - `Accordion`, `AccordionItem`, `AccordionHeader`, `AccordionTrigger` and `AccordionPanel` from `@ui-sdk/react-native/accordion`
 - `Popover`, `PopoverTrigger`, `PopoverContent`, `PopoverTitle`, `PopoverDescription`, `PopoverClose`, `PopoverArrow` and `PopoverShortcut` from `@ui-sdk/react-native/popover`
 - `Button` from from `@ui-sdk/react-native/button`
+- `Label` from from `@ui-sdk/react-native/label`
 
 ```tsx
 import { Text } from "react-native"

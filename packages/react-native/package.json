@@ -27,6 +27,7 @@
     "./button": "./src/button.tsx",
     "./checkbox": "./src/checkbox.tsx",
     "./collapsible": "./src/collapsible.tsx",
+    "./label": "./src/label.tsx",
     "./menu": "./src/menu.tsx",
     "./meter": "./src/meter.tsx",
     "./popover": "./src/popover.tsx",
@@ -60,6 +61,10 @@
       "./collapsible": {
         "types": "./dist/collapsible.d.ts",
         "default": "./dist/collapsible.js"
+      },
+      "./label": {
+        "types": "./dist/label.d.ts",
+        "default": "./dist/label.js"
       },
       "./menu": {
         "types": "./dist/menu.d.ts",

@@ -699,6 +699,31 @@ Beyond the spec: a style function of the state, and a Pressable prop reaching th
 
 Counts: 16 spec cases, 7 pass, 4 partial, 5 skip, 0 fail. 24 tests in `test/button.test.tsx`, 17 pass and 7 skipped with a reason.
 
+## Label: `tests/specs/label*.spec.ts`
+
+Native has no `<label for>`. `Label` is `Text` with `id` as its `nativeID`, and no core primitive: core's label binds with `MutationObserver` and `getElementById`, which a native host has none of. Two mappings carry what a web label does:
+
+- **Wrap.** A `Label` inside a Pressable part, like a Checkbox, presses it: React Native hands the touch to the nearest pressable parent. The text is also the control's name.
+- **Point.** The app gives the label an `id` and lists it in the control's `aria-labelledby`, which reaches the host as `accessibilityLabelledBy` (Android only).
+
+Focusing a control from its label, and finding the control by `for`, need a ref the app owns, and aren't done.
+
+| Spec case                                                             | Result  | Native test or reason                                                                         |
+| --------------------------------------------------------------------- | ------- | --------------------------------------------------------------------------------------------- |
+| a label names a native input, and a press focuses it                  | skip    | There is no `Input` yet, and no `for`                                                         |
+| a label names a radio group, and a press focuses its checked radio    | partial | `a label names a radio group through its id` checks the name. A press focuses nothing         |
+| a label for a slider names its thumb, and a press focuses it          | skip    | There is no Slider yet                                                                        |
+| a label around a checkbox names it, and a press toggles it            | pass    | same title                                                                                    |
+| a press on the label of a disabled group moves no focus               | partial | same title, with a disabled Checkbox: the press changes nothing                               |
+| a control its author names keeps that name                            | pass    | same title: the label never writes a name                                                     |
+| a label names a control that renders after it                         | partial | same title. The id pairs with a control rendered later, since nothing is written at bind time |
+| a double click on a label doesn't select its text                     | skip    | There is no double click                                                                      |
+| label.ssr: labels hydrate without mismatches, and name their controls | skip    | There is no server rendering                                                                  |
+
+Beyond the spec: a View prop like `testID` reaches the host.
+
+Counts: 9 spec cases, 2 pass, 3 partial, 4 skip, 0 fail. 10 tests in `test/label.test.tsx`, 6 pass and 4 skipped with a reason.
+
 ## Hardware keys on a device
 
 The parts take `onKeyDown` and `onKeyUp`, the only key props React Native 0.86 has on `View` and `Pressable`. It has no `keyDownEvents`: that prop belongs to the macOS and Windows forks. The tests send those events directly, so they pass whether or not a device delivers any.
@@ -756,7 +781,7 @@ Statuses: done, next (maps directly, copy Switch), needs native design (an open 
 | hover-card        | needs native design (no hover)                |
 | image-cropper     | needs native design (pointer drag)            |
 | input             | needs native design (TextInput)               |
-| label             | next                                          |
+| label             | done                                          |
 | listbox           | next                                          |
 | menu              | done                                          |
 | menubar           | needs native design (hover, desktop only)     |
