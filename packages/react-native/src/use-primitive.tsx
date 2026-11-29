@@ -41,6 +41,7 @@ import {
   hostDocument,
 } from "./host-element"
 import { textOf } from "./children"
+import { type Entry, entries } from "./popups/native-driver"
 import { toNativeProps } from "./native-props"
 import {
   mergeProps,
@@ -466,6 +467,24 @@ function heldRef(part: Part) {
   return held
 }
 
+const keyHandlers = new WeakMap<object, (event: any) => void>()
+
+// Touch mode keeps Android's focus on the trigger, so a key reaches a part outside the
+// open modal popup, and the topmost popup takes it instead.
+function keyPopup(element: object) {
+  let top: Entry | undefined
+  for (const entry of entries.values()) {
+    if (!entry.shown || !entry.backdrop) {
+      continue
+    }
+    if (entry.el.contains(element)) {
+      return
+    }
+    top = !top || entry.order > top.order ? entry : top
+  }
+  return top
+}
+
 // The slot's props win over the user's, but for an `id` and what
 // `yieldToAuthor` leaves to the user. The user's handlers run first and can
 // call preventDefault() to skip the built-in behavior.
@@ -519,10 +538,17 @@ function elementProps(
   if (toNativeProps(own).focusable !== undefined) {
     const before = handlers.onKeyDown
     handlers.onKeyDown = (event) => {
+      const popup = keyPopup(element)
+      if (popup) {
+        hostDocument.activeElement = popup.el
+        keyHandlers.get(popup.el)?.(event)
+        return
+      }
       hostDocument.activeElement = element
       before?.(event)
     }
   }
+  keyHandlers.set(element, handlers.onKeyDown)
   element.id = own.id ?? ""
   element.role = own.role
   if (typeof user.children !== "function") {

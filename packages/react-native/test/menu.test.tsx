@@ -270,6 +270,14 @@ test("submenu keyboard navigation stays inside the submenu", async () => {
   expect(highlighted(root)).not.toContain("Open")
 })
 
+test("an arrow key Android sends to the trigger of an open menu moves the menu's highlight", async () => {
+  const root = await opened()
+  await key(root, "File", "ArrowDown")
+  expect(highlighted(root)).toEqual(["Open"])
+  await key(root, "File", "ArrowDown")
+  expect(highlighted(root)).toEqual(["Export"])
+})
+
 test("keys pressed in quick succession are never lost", async () => {
   const root = await opened()
   const content = need(root, "File menu")
