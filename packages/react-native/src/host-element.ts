@@ -11,6 +11,9 @@ type Host = {
   focus?: () => void
   blur?: () => void
   scrollTo?: (options: { x?: number; y?: number; animated?: boolean }) => void
+  measureInWindow?: (
+    done: (x: number, y: number, width: number, height: number) => void
+  ) => void
 }
 
 // Core checks what an element is with `instanceof`, which throws where the
@@ -59,6 +62,7 @@ function createHostElement() {
   const attributes = new Map<string, string>()
   const listeners = new Map<string, Set<Listener>>()
   const watchers = new Set<() => void>()
+  const sizeWatchers = new Set<() => void>()
   let component: Host | null = null
 
   const changed = () => watchers.forEach((watcher) => watcher())
@@ -73,6 +77,9 @@ function createHostElement() {
     },
     attach(next: Host | null) {
       component = next
+      if (!next && hostDocument.activeElement === element) {
+        hostDocument.activeElement = null
+      }
       if (next && !order) {
         order = ++attached
       }
@@ -80,9 +87,38 @@ function createHostElement() {
         hostDocument.activeElement = null
       }
     },
+    // What the DOM's `id` property says: the part's id attribute.
+    id: "",
+    role: undefined as string | undefined,
+    // The text the host shows, which typeahead reads where the DOM has text nodes.
+    textContent: "",
     setLayout(next: Layout) {
+      const resized =
+        next.width !== layout.width || next.height !== layout.height
       layout = next
       layoutListeners.forEach((listener) => listener(element))
+      if (resized) {
+        sizeWatchers.forEach((watcher) => watcher())
+      }
+    },
+    onResize(watcher: () => void) {
+      sizeWatchers.add(watcher)
+      return () => {
+        sizeWatchers.delete(watcher)
+      }
+    },
+    // Where it is in the window, which `onLayout` doesn't say: that is relative
+    // to the parent. Falls back to the layout when the host can't measure.
+    measure() {
+      const measure = component?.measureInWindow
+      if (!measure) {
+        return Promise.resolve(layout)
+      }
+      return new Promise<Layout>((resolve) =>
+        measure.call(component, (x, y, width, height) =>
+          resolve({ x, y, width, height })
+        )
+      )
     },
     // Scrolling is the host's own, so core finds nothing to scroll.
     scrollWidth: 0,
@@ -115,6 +151,15 @@ function createHostElement() {
         changed()
       }
     },
+    toggleAttribute(name: string, force?: boolean) {
+      const on = force ?? !attributes.has(name)
+      if (on) {
+        element.setAttribute(name, "")
+      } else {
+        element.removeAttribute(name)
+      }
+      return on
+    },
     removeAttribute(name: string) {
       if (attributes.delete(name)) {
         changed()
@@ -138,25 +183,43 @@ function createHostElement() {
       hostDocument.activeElement = element
       component?.focus?.()
     },
+    // There is no scroll position to move; a list in a ScrollView is the app's.
+    scrollIntoView() {},
     blur() {
       if (hostDocument.activeElement === element) {
         hostDocument.activeElement = null
       }
       component?.blur?.()
     },
-    toggleAttribute(name: string, force?: boolean) {
-      if (force ?? !attributes.has(name)) {
-        element.setAttribute(name, "")
-      } else {
-        element.removeAttribute(name)
-      }
-    },
     getAnimations: () => [],
     querySelector: () => null,
     querySelectorAll: () => [],
-    contains: (other: unknown) => other === element,
-    closest: (selector: string) =>
-      selector === "[hidden]" && attributes.has("hidden") ? element : null,
+    // The host that renders this one's parts around it, so an item is inside its menu.
+    parent: null as { parent: unknown } | null,
+    contains(other: unknown) {
+      for (
+        let node = other;
+        node;
+        node = (node as { parent?: unknown }).parent
+      ) {
+        if (node === element) {
+          return true
+        }
+      }
+      return false
+    },
+    closest(selector: string) {
+      if (selector === "[hidden]") {
+        return attributes.has("hidden") ? element : null
+      }
+      const role = /^\[role="(.+)"\]$/.exec(selector)?.[1]
+      for (let node: any = element; role && node; node = node.parent) {
+        if (node.role === role) {
+          return node
+        }
+      }
+      return null
+    },
     getRootNode: () => hostDocument,
   }
   return element

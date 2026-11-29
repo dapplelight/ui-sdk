@@ -53,7 +53,7 @@ Counts: 8 spec cases, 6 pass, 1 partial, 1 skip, 0 fail. 17 tests in all, 17 pas
 | the tab list reports its orientation                                                          | pass    | `aria-orientation` is dropped, so the test reads `orientation` from the list's state                                                                                                                      |
 | ArrowDown and ArrowUp move between tabs                                                       | pass    | same title                                                                                                                                                                                                |
 | ArrowLeft and ArrowRight do nothing in a vertical tab list                                    | pass    | same title                                                                                                                                                                                                |
-| the selected tab controls its panel, and the panel is labelled by its tab                     | partial | `aria-controls` is dropped. The test pairs the panel's `aria-labelledby` with the tab's `nativeID`                                                                                                        |
+| the selected tab controls its panel, and the panel is labelled by its tab                     | partial | `aria-controls` is dropped. The test pairs the panel's `aria-labelledby` with the tab's `nativeID` (the host's `accessibilityLabelledBy`)                                                                 |
 | with keepMounted, hidden panels stay in the page                                              | partial | Four panels stay in the tree and one shows. No `aria-controls` to check on each tab                                                                                                                       |
 | with keepMounted, a class that sets display doesn't show hidden panels                        | pass    | `with keepMounted, a style that sets display doesn't show hidden panels`: the style merge keeps `display: none` last                                                                                      |
 | the indicator covers the selected tab                                                         | pass    | Boxes come from the tabs' `onLayout`. The indicator's `style` gets `left`, `top`, `width`, `height` and `visible`                                                                                         |
@@ -112,6 +112,172 @@ How it differs from the web:
 
 Counts: 80 spec cases, 38 pass, 5 partial, 37 skip, 0 fail. 92 tests in `test/tabs.test.tsx`: 58 pass, 34 skipped, each with its reason.
 
+## Menu: `tests/specs/menu*.spec.ts`
+
+Menu renders in a `PopupHost` (see below). The titles are the specs' own, from `menu.spec.ts`, `menu.cases.spec.ts`, `menu.enhancements.spec.ts`, `menu.payload.spec.ts`, `menu.render.spec.ts`, `menu.unmount.spec.ts`, `menu.groups.spec.ts`, `menu.rtl.spec.ts`, `menu.a11y.spec.ts`, `menu.sr.spec.ts`, `menu.ssr.spec.ts`, `menu.kitchen-sink.spec.ts` and `web-menu.spec.ts`. Where a title appears in two files it is listed once.
+
+| Spec case                                                                                                  | Result  | Native test or reason                                                                                                                                                          |
+| ---------------------------------------------------------------------------------------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| advertises its menu and reflects the open state                                                            | pass    | same title                                                                                                                                                                     |
+| click opens the menu and moves focus into it                                                               | pass    | same title                                                                                                                                                                     |
+| click on the open trigger closes the menu                                                                  | partial | A modal menu's backdrop covers the trigger, so the press closes it as `outside-press`. With `modal={false}` the trigger's own press closes it, which is what this test replays |
+| Enter opens the menu and focuses the first item                                                            | pass    | same title                                                                                                                                                                     |
+| Space opens the menu and focuses the first item                                                            | pass    | same title                                                                                                                                                                     |
+| ArrowDown opens the menu and focuses the first item                                                        | pass    | same title                                                                                                                                                                     |
+| ArrowUp opens the menu and focuses the last item                                                           | pass    | same title                                                                                                                                                                     |
+| ArrowDown and ArrowUp move between items, skipping separators and labels                                   | pass    | same title                                                                                                                                                                     |
+| disabled items are focusable                                                                               | pass    | same title                                                                                                                                                                     |
+| focus wraps at both ends                                                                                   | pass    | same title                                                                                                                                                                     |
+| Home and End move to the first and last items                                                              | pass    | same title                                                                                                                                                                     |
+| typing a character moves to the next item that starts with it                                              | pass    | same title                                                                                                                                                                     |
+| typing several characters quickly matches the whole prefix                                                 | pass    | same title                                                                                                                                                                     |
+| Enter on an item runs it, closes the menu and returns focus                                                | pass    | same title                                                                                                                                                                     |
+| clicking an item runs it and closes the menu                                                               | pass    | same title                                                                                                                                                                     |
+| disabled items do nothing                                                                                  | pass    | same title                                                                                                                                                                     |
+| checkbox items toggle and keep the menu open                                                               | pass    | same title                                                                                                                                                                     |
+| radio items select one value and keep the menu open                                                        | pass    | same title                                                                                                                                                                     |
+| Escape closes the menu and returns focus to the trigger                                                    | pass    | same title                                                                                                                                                                     |
+| clicking outside closes the menu                                                                           | pass    | same title                                                                                                                                                                     |
+| the submenu trigger advertises its menu                                                                    | pass    | same title                                                                                                                                                                     |
+| Enter opens the submenu and focuses its first item                                                         | pass    | same title                                                                                                                                                                     |
+| Space opens the submenu and focuses its first item                                                         | pass    | same title                                                                                                                                                                     |
+| ArrowRight opens the submenu and focuses its first item                                                    | pass    | same title                                                                                                                                                                     |
+| ArrowLeft closes the submenu and returns focus to its trigger                                              | pass    | same title                                                                                                                                                                     |
+| nested submenus open and run their items                                                                   | pass    | same title                                                                                                                                                                     |
+| submenu keyboard navigation stays inside the submenu                                                       | pass    | same title                                                                                                                                                                     |
+| keys pressed in quick succession are never lost                                                            | pass    | same title                                                                                                                                                                     |
+| clicking outside closes every menu                                                                         | pass    | same title                                                                                                                                                                     |
+| a disabled submenu trigger says so and doesn't open on press                                               | pass    | same title                                                                                                                                                                     |
+| the menu opens below the trigger                                                                           | pass    | same title                                                                                                                                                                     |
+| the menu flips above the trigger when there is no room below                                               | pass    | same title                                                                                                                                                                     |
+| submenus open to the side and flip when there is no room                                                   | pass    | same title                                                                                                                                                                     |
+| the popup stays mounted while it animates out                                                              | pass    | same title                                                                                                                                                                     |
+| a menu closed without animation reports closed                                                             | pass    | same title                                                                                                                                                                     |
+| rapid toggling ends in a consistent state                                                                  | pass    | same title                                                                                                                                                                     |
+| switching windows closes the menu                                                                          | pass    | same title                                                                                                                                                                     |
+| an outside press only closes the menu by default                                                           | pass    | same title                                                                                                                                                                     |
+| with modal false, an outside press reaches what it hits                                                    | pass    | same title                                                                                                                                                                     |
+| opening reports the trigger's payload, and the content shows it                                            | pass    | same title                                                                                                                                                                     |
+| a screen reader's click on another trigger hands the open menu over with its payload, without reopening it | pass    | same title                                                                                                                                                                     |
+| pressing another trigger while the menu is open shows that trigger's payload                               | pass    | same title                                                                                                                                                                     |
+| pressing another trigger with the pointer hands the open menu over without reopening it                    | partial | The other trigger's payload shows and the menu stays open, but `onOpenChange` reports a close and an open: a touch can only be matched to the trigger the menu opened from     |
+| a controller opens the menu from anywhere                                                                  | pass    | same title                                                                                                                                                                     |
+| closing through the open prop returns focus to the trigger                                                 | pass    | same title                                                                                                                                                                     |
+| closing through the open prop from elsewhere returns focus too                                             | pass    | same title                                                                                                                                                                     |
+| render functions receive the part's state                                                                  | pass    | same title                                                                                                                                                                     |
+| class names follow the part's state                                                                        | pass    | same title                                                                                                                                                                     |
+| moving the highlight changes only two elements                                                             | pass    | same title                                                                                                                                                                     |
+| a part re-renders only for the state its render function reads                                             | pass    | same title                                                                                                                                                                     |
+| menus are labelled by their triggers                                                                       | pass    | same title                                                                                                                                                                     |
+| accessibility tree                                                                                         | pass    | same title                                                                                                                                                                     |
+| a menu whose content renders only while open opens again after each close                                  | pass    | same title                                                                                                                                                                     |
+| a data radio group with a null value stays controlled with nothing selected                                | pass    | same title                                                                                                                                                                     |
+| special keys show as glyphs or names                                                                       | pass    | same title                                                                                                                                                                     |
+| an item with closeOnSelect false runs and keeps the menu open                                              | pass    | same title                                                                                                                                                                     |
+| a checkbox item with closeOnSelect closes the menu                                                         | pass    | same title                                                                                                                                                                     |
+| a controlled checkbox item keeps its checked value                                                         | pass    | same title                                                                                                                                                                     |
+| items follow the group's value when it changes                                                             | pass    | same title                                                                                                                                                                     |
+| choosing an item in a controlled group checks it                                                           | pass    | same title                                                                                                                                                                     |
+| preventDefault in onSelect keeps the menu open on click                                                    | pass    | same title                                                                                                                                                                     |
+| preventDefault in onSelect keeps the menu open on Enter and Space                                          | pass    | same title                                                                                                                                                                     |
+| a disabled submenu trigger says so and doesn't open on press or hover                                      | pass    | same title                                                                                                                                                                     |
+| ArrowRight, Enter and Space don't open a disabled submenu                                                  | pass    | same title                                                                                                                                                                     |
+| submenus take their own loop option                                                                        | pass    | same title                                                                                                                                                                     |
+| Escape in a submenu closes only the submenu                                                                | pass    | same title                                                                                                                                                                     |
+| moving the keyboard highlight away closes an open submenu                                                  | pass    | same title                                                                                                                                                                     |
+| offsets place the menu below the trigger in a tall viewport                                                | pass    | same title                                                                                                                                                                     |
+| a menu with defaultOpen shows on a client-only mount @enhancement                                          | pass    | same title                                                                                                                                                                     |
+| modal set to pointer only closes on outside presses                                                        | pass    | same title                                                                                                                                                                     |
+| menus render into their container                                                                          | pass    | same title                                                                                                                                                                     |
+| a click on a trigger in a shadow root opens the menu, and it stays open                                    | skip    | shadow DOM: there are no shadow roots                                                                                                                                          |
+| hovering an item highlights it                                                                             | skip    | no hover on a touch screen: a submenu opens on a press                                                                                                                         |
+| hovering the submenu trigger opens it                                                                      | skip    | no hover on a touch screen: a submenu opens on a press                                                                                                                         |
+| moving diagonally toward the submenu keeps it open                                                         | skip    | no hover on a touch screen: a submenu opens on a press                                                                                                                         |
+| resting on a sibling item on the way to the submenu moves to it once the safe area expires                 | skip    | no hover on a touch screen: a submenu opens on a press                                                                                                                         |
+| moving to a sibling item closes the submenu                                                                | skip    | no hover on a touch screen: a submenu opens on a press                                                                                                                         |
+| leaving the menu from the submenu trigger before it opens keeps the submenu closed                         | skip    | no hover on a touch screen: a submenu opens on a press                                                                                                                         |
+| returning to the submenu trigger from a separator opens it                                                 | skip    | no hover on a touch screen: a submenu opens on a press                                                                                                                         |
+| moving from a submenu trigger straight to another item highlights that item                                | skip    | no hover on a touch screen: a submenu opens on a press                                                                                                                         |
+| an item the pointer reaches before the frame after the press keeps focus                                   | skip    | no hover on a touch screen: a submenu opens on a press                                                                                                                         |
+| a pointermove without movement on an open submenu trigger keeps focus in the submenu                       | skip    | no hover on a touch screen: a submenu opens on a press                                                                                                                         |
+| content scrolling under a resting pointer after it leaves a closed submenu trigger keeps focus             | skip    | no hover on a touch screen: a submenu opens on a press                                                                                                                         |
+| a closed submenu trigger that scrolls under a resting pointer stays closed                                 | skip    | no hover on a touch screen: a submenu opens on a press                                                                                                                         |
+| Escape closes a submenu the pointer opened before its menu                                                 | skip    | no hover on a touch screen: a submenu opens on a press                                                                                                                         |
+| moving diagonally toward a submenu on the left keeps it open                                               | skip    | no hover on a touch screen: a submenu opens on a press                                                                                                                         |
+| Escape while an input method is composing text leaves the menu open                                        | skip    | no input method composition                                                                                                                                                    |
+| pressing a scrollbar outside the menu leaves it open                                                       | skip    | no scrollbars to press                                                                                                                                                         |
+| Tab closes the menu                                                                                        | skip    | no Tab order                                                                                                                                                                   |
+| Tab moves focus to the element after the trigger                                                           | skip    | no Tab order                                                                                                                                                                   |
+| Shift+Tab moves focus to the element before the trigger                                                    | skip    | no Tab order                                                                                                                                                                   |
+| the popup animates in from its starting style                                                              | skip    | no CSS transitions or animations to wait for                                                                                                                                   |
+| an infinite exit animation still unmounts                                                                  | skip    | no CSS transitions or animations to wait for                                                                                                                                   |
+| press, drag and release on an item selects it                                                              | skip    | no pointer drag across items                                                                                                                                                   |
+| Enter on the trigger opens the menu after a drag selected an item                                          | skip    | no pointer drag across items                                                                                                                                                   |
+| with modal true, the page scroll is locked and restored exactly                                            | skip    | no page scroll to lock: the page is hidden from assistive technology instead, which a test above covers                                                                        |
+| an item rendered as a link is still a menu item, and Enter follows it                                      | skip    | no links: an item is a Pressable, and the app navigates in onSelect                                                                                                            |
+| clicking an item rendered as a link follows it                                                             | skip    | no links: an item is a Pressable, and the app navigates in onSelect                                                                                                            |
+| no axe violations while closed                                                                             | skip    | no axe, and no virtual screen reader: the accessibility props are asserted in the tests above                                                                                  |
+| no axe violations while open                                                                               | skip    | no axe, and no virtual screen reader: the accessibility props are asserted in the tests above                                                                                  |
+| no axe violations with a submenu open                                                                      | skip    | no axe, and no virtual screen reader: the accessibility props are asserted in the tests above                                                                                  |
+| checkPattern finds no problems with the menu pattern                                                       | skip    | no axe, and no virtual screen reader: the accessibility props are asserted in the tests above                                                                                  |
+| announcements while using the menu with a keyboard                                                         | skip    | no axe, and no virtual screen reader: the accessibility props are asserted in the tests above                                                                                  |
+| item shortcuts are announced                                                                               | skip    | no axe, and no virtual screen reader: the accessibility props are asserted in the tests above                                                                                  |
+| a closed menu hydrates without mismatches                                                                  | skip    | no server rendering                                                                                                                                                            |
+| a trigger whose render comes through a wrapper's merged props hydrates                                     | skip    | no server rendering                                                                                                                                                            |
+| an open menu hydrates without mismatches, then shows the platform's shortcuts                              | skip    | no server rendering                                                                                                                                                            |
+| an open menu is visible before it hydrates                                                                 | skip    | no server rendering                                                                                                                                                            |
+| open written back during openchange keeps focus on the last item                                           | skip    | web component API and attributes                                                                                                                                               |
+| open written back after openchange keeps focus on the last item                                            | skip    | web component API and attributes                                                                                                                                               |
+| setOpen(true) on an open menu leaves focus where it is                                                     | skip    | web component API and attributes                                                                                                                                               |
+| changing loop on the menu stops wrapping                                                                   | skip    | web component API and attributes                                                                                                                                               |
+| a bare modal attribute makes the menu modal                                                                | skip    | web component API and attributes                                                                                                                                               |
+| changing presentation applies on the next open                                                             | skip    | web component API and attributes                                                                                                                                               |
+| changing container renders the popup there                                                                 | skip    | web component API and attributes                                                                                                                                               |
+| delay works on the menu and on submenus, as a number                                                       | skip    | web component API and attributes                                                                                                                                               |
+| the element's api is the controller, without internals                                                     | skip    | web component API and attributes                                                                                                                                               |
+| align on the content positions it and leaves text alignment alone                                          | skip    | web component API and attributes                                                                                                                                               |
+| items added after the menu connects join it @enhancement                                                   | skip    | web component API and attributes                                                                                                                                               |
+| display defaults lose to layered utility classes, like Tailwind's @enhancement                             | skip    | web component API and attributes                                                                                                                                               |
+| changing an attribute updates the part @enhancement                                                        | skip    | web component API and attributes                                                                                                                                               |
+| an item's shortcut glyph follows its shortcut attribute                                                    | skip    | web component API and attributes                                                                                                                                               |
+| modal="trap-focus" on a menu reads as a bare modal, which menus take                                       | skip    | web component API and attributes                                                                                                                                               |
+| data menus match Option shortcuts by physical key                                                          | skip    | no key source from a native root yet: core's shortcuts listen on the document                                                                                                  |
+| data menus run shortcuts of items added later                                                              | skip    | no key source from a native root yet: core's shortcuts listen on the document                                                                                                  |
+| turning shortcuts off after the menu renders stops them                                                    | skip    | no key source from a native root yet: core's shortcuts listen on the document                                                                                                  |
+| data menu shortcuts pause while a modal dialog is open                                                     | skip    | no key source from a native root yet: core's shortcuts listen on the document                                                                                                  |
+| a data menu shortcut without Command, Control or Option types into a field                                 | skip    | no key source from a native root yet: core's shortcuts listen on the document                                                                                                  |
+| a data menu shortcut with Command or Control runs while typing in a field                                  | skip    | no key source from a native root yet: core's shortcuts listen on the document                                                                                                  |
+| a data menu shortcut without a modifier runs outside a field                                               | skip    | no key source from a native root yet: core's shortcuts listen on the document                                                                                                  |
+| data menus run item shortcuts while closed                                                                 | skip    | no key source from a native root yet: core's shortcuts listen on the document                                                                                                  |
+| items expose their shortcut to assistive technology                                                        | skip    | no aria-keyshortcuts on native                                                                                                                                                 |
+| the menu lines up with the trigger's right edge                                                            | skip    | no right to left yet: direction is read from computed style, and a native root would read I18nManager                                                                          |
+| ArrowLeft opens a submenu and ArrowRight closes it                                                         | skip    | no right to left yet: direction is read from computed style, and a native root would read I18nManager                                                                          |
+| submenus open to the left                                                                                  | skip    | no right to left yet: direction is read from computed style, and a native root would read I18nManager                                                                          |
+| shortcut hints keep their left-to-right order                                                              | skip    | no right to left yet: direction is read from computed style, and a native root would read I18nManager                                                                          |
+| reordered groups move the keys with them                                                                   | skip    | hosts have no document order, so items keep the order they first mounted in                                                                                                    |
+| ArrowDown and ArrowUp skip items the page hides                                                            | skip    | an item the app hides with display none leaves no mark core can read                                                                                                           |
+| a submenu's first item lines up with its trigger                                                           | skip    | a submenu's padding can't be read, so the app sets alignOffset                                                                                                                 |
+| an outside press on a controlled menu doesn't take focus back                                              | skip    | an outside touch has no target element to ask whether it takes focus                                                                                                           |
+| closing through the open prop leaves focus that moved outside the menu                                     | skip    | an outside touch has no target element to ask whether it takes focus                                                                                                           |
+| without top layer support, menus portal to the body                                                        | skip    | there is no top layer and no body: a popup always goes to the nearest PopupHost                                                                                                |
+| on small touch screens the menu becomes a sheet                                                            | skip    | the sheet is DOM and CSS scroll-snap; a native sheet is a piece of its own                                                                                                     |
+| every kitchen sink variant opens                                                                           | pass    | `every kitchen sink variant opens`, once for each `modal` and `loop` setting                                                                                                   |
+
+Beyond the spec: Android back closes the top popup, a press on a submenu trigger opens it and a press on a sibling closes it, the app is hidden from assistive technology behind a modal menu and not behind a non-modal one, a long press on a context area opens the menu at the touch, and a data menu renders every kind of item.
+
+Counts: 144 spec cases, 70 pass, 2 partial, 72 skip, 0 fail. 83 tests in `test/menu.test.tsx`, 83 pass, and 72 skipped with a reason.
+
+## Popup host and driver
+
+A popup part renders nothing where it sits. `PopupHost` (`src/popups/popup-host.tsx`) renders it above the app, in the nearest host, and a popup with no host renders in place. The native `PopupDriver` (`src/popups/native-driver.ts`) is what core's popup layer runs on, set once by the first popup part. Its parts, and the tests in `test/popup-driver.native.test.tsx`:
+
+- Placement: `measureInWindow` on the anchor, the popup's `onLayout` size and core's `computePlacement`, again when the popup resizes or the screen does.
+- Touches: the host watches them in the capture phase and never claims one, so a touch outside a non-modal popup still reaches the page. A touch is matched to the popup or to the anchor it opened from by where it landed. A modal popup has a backdrop view that takes the touch instead.
+- Android back closes the top popup. The app going to the background closes popups that close on blur. A hardware keyboard's Escape reaches the top popup.
+- A modal popup hides the app from assistive technology (`importantForAccessibility`, `accessibilityElementsHidden`) and marks its layer `accessibilityViewIsModal`.
+- A popup stays mounted for the host's `exitDuration` after it closes, for an exit the app animates, and leaves at once with the default of 0.
+- Not tested on a device: the tests run on the real `react-native` JS, but a test-renderer host has no native view. `test/recorders.ts` gives each host `measureInWindow`, `focus` and `scrollTo`, and replaces `BackHandler.addEventListener` and `AppState.addEventListener` with recorders, since nothing here presses Android's back button or backgrounds the app. The touch events and `Dimensions` are the real ones.
+
 ## Test harness
 
 The tests run on the real `react-native` with React Native Testing Library 14 (`test-renderer` underneath), through helpers in `test/helpers.tsx` named like RNTL's (`render`, `press`, `fire`, `byRole`).
@@ -121,62 +287,62 @@ Vitest can't load `react-native` as is, so `test/setup.mjs` does what the Jest p
 - A Node hook compiles React Native's Flow source with `@react-native/babel-preset` and picks the `.ios.js` file where React Native has one.
 - Native modules are stubbed through `__turboModuleProxy`. The native View and ScrollView components are plain hosts, the scroll commands do nothing, and `InitializeCore` and the native renderer are skipped, since they swap in timers that never fire.
 
-Real React Native moves `aria-label` to `accessibilityLabel` on the host and keeps no `disabled` prop there, so the tests read those. Test-renderer hosts have no `focus()`, so `test/tabs.test.tsx` gives each attached host a recorder for it, and wraps the ScrollView's `scrollTo`. A scroll view also declines RNTL's `fire` for keys and scroll events, so those tests use `call`, and `layout` sends a layout event to the measured element only.
+Real React Native moves `aria-label` to `accessibilityLabel` on the host and keeps no `disabled` prop there, so the tests read those. Test-renderer hosts have no native methods, so `test/recorders.ts` gives each attached host `focus()`, `scrollTo()` and `measureInWindow()` recorders. A scroll view or a popup content view declines RNTL's `fire` for keys and scroll events, so those tests use `call`, and `layout` sends a layout event to the measured element only. A string child needs a `Text` on real React Native, so the fixtures and the data menu wrap labels in one.
 
 ## Components
 
 Statuses: done, next (maps directly, copy Switch), needs native design (an open question first, like portals, gestures or a text input).
 
-| Component         | Status                                           |
-| ----------------- | ------------------------------------------------ |
-| accordion         | next                                             |
-| autocomplete      | needs native design (popup)                      |
-| avatar            | next                                             |
-| button            | next                                             |
-| calendar          | next                                             |
-| carousel          | needs native design (scroll and gesture)         |
-| checkbox          | next                                             |
-| collapsible       | next                                             |
-| color-picker      | needs native design (pointer drag)               |
-| combobox          | needs native design (popup)                      |
-| command           | needs native design (popup, keyboard first)      |
-| date-input        | needs native design (text input)                 |
-| date-picker       | needs native design (popup)                      |
-| dialog            | needs native design (portal, focus trap)         |
-| drawer            | needs native design (sheet, gesture)             |
-| field             | next                                             |
-| file-input        | needs native design (no native file input)       |
-| hover-card        | needs native design (no hover)                   |
-| image-cropper     | needs native design (pointer drag)               |
-| input             | needs native design (TextInput)                  |
-| label             | next                                             |
-| listbox           | next                                             |
-| menu              | next (in progress, other agent)                  |
-| menubar           | needs native design (hover, desktop only)        |
-| meter             | next                                             |
-| navigation-menu   | needs native design (hover, popup)               |
-| number-input      | needs native design (TextInput, pointer lock)    |
-| otp-input         | needs native design (TextInput)                  |
-| pagination        | next                                             |
-| password-input    | needs native design (TextInput)                  |
-| popover           | needs native design (portal, anchor positioning) |
-| progress          | next                                             |
-| radio             | next                                             |
-| rating            | next                                             |
-| resizable         | needs native design (pointer drag)               |
-| scroll-area       | needs native design (wraps ScrollView)           |
-| segmented-control | next                                             |
-| select            | needs native design (popup, sheet)               |
-| separator         | next                                             |
-| slider            | needs native design (pan gesture)                |
-| switch            | done                                             |
-| tabs              | done                                             |
-| timeline          | needs native design (scrub gesture)              |
-| toast             | needs native design (portal, host)               |
-| toggle            | next                                             |
-| token-input       | needs native design (TextInput)                  |
-| toolbar           | next                                             |
-| tooltip           | needs native design (no hover)                   |
-| tree              | next                                             |
-| trigger-menu      | needs native design (popup)                      |
-| waterfall         | next                                             |
+| Component         | Status                                        |
+| ----------------- | --------------------------------------------- |
+| accordion         | next                                          |
+| autocomplete      | needs native design (popup)                   |
+| avatar            | next                                          |
+| button            | next                                          |
+| calendar          | next                                          |
+| carousel          | needs native design (scroll and gesture)      |
+| checkbox          | next                                          |
+| collapsible       | next                                          |
+| color-picker      | needs native design (pointer drag)            |
+| combobox          | needs native design (popup)                   |
+| command           | needs native design (popup, keyboard first)   |
+| date-input        | needs native design (text input)              |
+| date-picker       | needs native design (popup)                   |
+| dialog            | needs native design (portal, focus trap)      |
+| drawer            | needs native design (sheet, gesture)          |
+| field             | next                                          |
+| file-input        | needs native design (no native file input)    |
+| hover-card        | needs native design (no hover)                |
+| image-cropper     | needs native design (pointer drag)            |
+| input             | needs native design (TextInput)               |
+| label             | next                                          |
+| listbox           | next                                          |
+| menu              | done                                          |
+| menubar           | needs native design (hover, desktop only)     |
+| meter             | next                                          |
+| navigation-menu   | needs native design (hover, popup)            |
+| number-input      | needs native design (TextInput, pointer lock) |
+| otp-input         | needs native design (TextInput)               |
+| pagination        | next                                          |
+| password-input    | needs native design (TextInput)               |
+| popover           | next (renders in PopupHost, copy Menu)        |
+| progress          | next                                          |
+| radio             | next                                          |
+| rating            | next                                          |
+| resizable         | needs native design (pointer drag)            |
+| scroll-area       | needs native design (wraps ScrollView)        |
+| segmented-control | next                                          |
+| select            | needs native design (popup, sheet)            |
+| separator         | next                                          |
+| slider            | needs native design (pan gesture)             |
+| switch            | done                                          |
+| tabs              | done                                          |
+| timeline          | needs native design (scrub gesture)           |
+| toast             | needs native design (portal, host)            |
+| toggle            | next                                          |
+| token-input       | needs native design (TextInput)               |
+| toolbar           | next                                          |
+| tooltip           | needs native design (no hover)                |
+| tree              | next                                          |
+| trigger-menu      | needs native design (popup)                   |
+| waterfall         | next                                          |

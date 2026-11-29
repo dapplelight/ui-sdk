@@ -980,10 +980,10 @@ function indicatorState(api: MenuApi, props: IndicatorProps) {
 // Distance from the popup's top edge to its content, so a submenu's first item
 // lines up with the item that opened it.
 function firstItemOffset(el: HTMLElement) {
-  const style = getComputedStyle(el)
+  const style = el.ownerDocument.defaultView?.getComputedStyle(el)
   return (
-    (parseFloat(style.paddingTop) || 0) +
-    (parseFloat(style.borderTopWidth) || 0)
+    (parseFloat(style?.paddingTop ?? "") || 0) +
+    (parseFloat(style?.borderTopWidth ?? "") || 0)
   )
 }
 

@@ -23,8 +23,13 @@ function isTypeaheadKey(event: KeyboardEvent) {
 // keeps its text, so it can match again when the search changes. Its own
 // `aria-hidden` does, like a shortcut part's.
 function textOf(el: Element) {
+  const doc = el.ownerDocument
+  // A renderer without a DOM hands its host the text it shows.
+  if (!doc?.createTreeWalker) {
+    return el.textContent ?? ""
+  }
   let text = ""
-  const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT)
+  const walker = doc.createTreeWalker(el, NodeFilter.SHOW_TEXT)
   while (walker.nextNode()) {
     const node = walker.currentNode
     const hidden = node.parentElement?.closest('[aria-hidden="true"], [hidden]')

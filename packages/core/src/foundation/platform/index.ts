@@ -24,6 +24,8 @@ export {
   type Layer,
   layerContains,
   layerCount,
+  layerInput,
+  listenOnDocument,
   markClosed,
   openedSince,
   persistentLayers,

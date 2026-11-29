@@ -17,7 +17,6 @@ import {
   escapeLayer,
   findLayer,
   lastClosed,
-  lastEscape,
   layerContains,
   layerCount,
   markClosed,
@@ -25,7 +24,7 @@ import {
   pushLayer,
   type Layer,
 } from "../platform/layers"
-import { inertOutside, lockScroll } from "./modal"
+import { popupDriver, type PopupDriver } from "./popup-driver"
 import {
   moveFocus,
   restoreFocus,
@@ -41,11 +40,7 @@ import {
   entering,
   writeStyle,
 } from "../platform/style"
-import {
-  activeElement,
-  composedContains,
-  supportsTopLayer,
-} from "../platform/platform"
+import { activeElement, composedContains } from "../platform/platform"
 import {
   resolveBehavior,
   type PopupBehavior,
@@ -54,7 +49,6 @@ import {
 import { registerPopupElement } from "./popup-elements"
 import { guardFrames } from "./frame-guards"
 import type { Anchor, position, PositionOptions } from "../platform/position"
-import { animateIn, animateOutTogether, writeOpen } from "../motion/presence"
 import {
   composedTabbables,
   nextTabbable,
@@ -412,11 +406,11 @@ function readCaret(selection: Selection) {
   return { range, backward }
 }
 
-function focusIsLost() {
-  const active = activeElement()
+function focusIsLost(driver: PopupDriver) {
+  const active = driver.focused()
   return (
     !active ||
-    active === active.ownerDocument.body ||
+    driver.isRoot(active) ||
     !usable(active) ||
     active.checkVisibility?.() === false
   )
@@ -527,34 +521,6 @@ function prepareReset(selectors: string[]) {
   })
 }
 
-// Android's back gesture, through a CloseWatcher. Only on Android: on desktop
-// a close watcher also takes Escape, which the layers already handle. A close
-// request for an Escape the layers just handled is ignored, so one key press
-// never closes two popups. Returns a cleanup, or nothing where unsupported.
-function watchClose(close: (event: Event) => void) {
-  const Watcher = (
-    globalThis as {
-      CloseWatcher?: new () => EventTarget & { destroy: () => void }
-    }
-  ).CloseWatcher
-  if (!Watcher || !/Android/.test(navigator.userAgent)) {
-    return
-  }
-  let watcher: (EventTarget & { destroy: () => void }) | undefined
-  try {
-    watcher = new Watcher()
-  } catch {
-    return
-  }
-  watcher.addEventListener("close", (event) => {
-    if (performance.now() - lastEscape() < 100) {
-      return
-    }
-    close(event)
-  })
-  return () => watcher?.destroy()
-}
-
 // Each shown layer's own elements, which a parent that turns modal later keeps out of its inert.
 const layerParts = new WeakMap<Layer, HTMLElement[]>()
 const freezing = new WeakSet<Layer>()
@@ -626,6 +592,7 @@ function createPopupLayer<
   }
 ) {
   const behavior = resolveBehavior(options.preset, options)
+  const driver = popupDriver()
   const tabMode = () =>
     typeof behavior.tab === "function"
       ? behavior.tab(options.modal())
@@ -677,7 +644,7 @@ function createPopupLayer<
 
   // Whether it stays in the page as `open` changes to this: an open mounts it,
   // and a close leaves it while it animates out, unless nothing of it is in the page.
-  const mountedAs = (open: boolean) => open || (!!shown?.el && isBrowser)
+  const mountedAs = (open: boolean) => open || (!!shown?.el && driver.live())
 
   // A controlled `open` mounts or unmounts the popup in the same pass.
   deriveOpen({ store }, ["mounted"], (open) =>
@@ -715,7 +682,7 @@ function createPopupLayer<
       if (shown) {
         for (const part of [shown.el, shown.backdrop]) {
           if (part) {
-            writeOpen(part, true)
+            driver.presence.mark(part, true)
           }
         }
       }
@@ -724,10 +691,8 @@ function createPopupLayer<
       focusPending = !quiet
       enterPending = true
       returnMode = true
-      const active = isBrowser ? activeElement() : null
-      openedFrom(
-        active && active !== active.ownerDocument.body ? active : undefined
-      )
+      const active = driver.live() ? driver.focused() : null
+      openedFrom(active && !driver.isRoot(active) ? active : undefined)
       // A key pressed away from the trigger, like its shortcut in a field,
       // opened it from where focus was, unless that was a popup that just
       // closed, like the last menu of a menubar.
@@ -749,7 +714,7 @@ function createPopupLayer<
           hide()
         }
         show()
-      } else if (!isBrowser) {
+      } else if (!driver.live()) {
         enterPending = false
         complete(true)
       }
@@ -770,7 +735,7 @@ function createPopupLayer<
     const from = upstream
     const range = caret
     caret = undefined
-    if (!el || !isBrowser) {
+    if (!el || !driver.live()) {
       options.onOpenChange?.(false, closed)
       store.set({ mounted: false } as Partial<State>)
       complete(false, closed)
@@ -779,11 +744,11 @@ function createPopupLayer<
     // Focus on the body belongs to no one, like in Safari, where pressing a
     // button doesn't focus it. Focus in a popup nested under this one counts as
     // inside, and so does focus in a shadow root inside it.
-    const active = activeElement()
+    const active = driver.focused()
     const trigger = options.trigger()
     const hadFocus =
       !active ||
-      active === el.ownerDocument.body ||
+      driver.isRoot(active) ||
       composedContains(el, active) ||
       (!!layer &&
         layerContains(layer, active) &&
@@ -796,9 +761,9 @@ function createPopupLayer<
     const exiting = [el, ...(shown?.backdrop ? [shown.backdrop] : [])]
     // The framework renders `data-closed` after this, too late for exit
     // keyframes keyed on it, so it's written here first.
-    exiting.forEach((target) => writeOpen(target, false))
+    exiting.forEach((target) => driver.presence.mark(target, false))
     let ended = false
-    const stop = animateOutTogether(exiting, () => {
+    const stop = driver.presence.out(exiting, () => {
       ended = true
       stopExit = undefined
       store.set({ mounted: false } as Partial<State>)
@@ -821,12 +786,12 @@ function createPopupLayer<
       returnFocus(el, from, false, range, setting)
       // What focus went back to can leave as the framework renders the close,
       // like the row a confirm dialog's action removes. The chain goes on then.
-      const target = activeElement()
+      const target = driver.focused()
       setTimeout(() => {
         if (
           target &&
           !target.isConnected &&
-          focusIsLost() &&
+          focusIsLost(driver) &&
           !openedSince(order)
         ) {
           returnFocus(el, from, false, undefined, setting)
@@ -836,9 +801,8 @@ function createPopupLayer<
     }
     if (mode === "unless-moved") {
       queueMicrotask(() => {
-        const now = activeElement()
-        const moved =
-          !!now && now !== el.ownerDocument.body && !composedContains(el, now)
+        const now = driver.focused()
+        const moved = !!now && !driver.isRoot(now) && !composedContains(el, now)
         if (!moved && !openedSince(order)) {
           returnFocus(el, from, false, range, setting)
         }
@@ -846,16 +810,16 @@ function createPopupLayer<
       return
     }
     const settle = () => {
-      off()
+      off?.()
       clearTimeout(fallback)
       setTimeout(() => {
-        const active = activeElement()
-        if (!active || active === el.ownerDocument.body) {
+        const active = driver.focused()
+        if (!active || driver.isRoot(active)) {
           returnFocus(el, from, false, range, setting)
         }
       })
     }
-    const off = on(window, "pointerup", settle, { capture: true })
+    const off = driver.pressEnd?.(settle)
     const fallback = setTimeout(settle, 1000)
   })
 
@@ -895,6 +859,9 @@ function createPopupLayer<
 
   // With `strict`, what took the place of a trigger that left isn't a neighbour.
   function neighbour(el: HTMLElement | undefined, strict = false) {
+    if (!driver.tree) {
+      return
+    }
     const trigger = path[0]?.node
     // A trigger still in the page that can't take focus, like one disabled while
     // it was open, hands focus to what follows it, as one that left does. One
@@ -983,7 +950,7 @@ function createPopupLayer<
         return false
       }
       // A caret the app placed in it while open wins over the saved one.
-      const selection = target.ownerDocument.getSelection()
+      const selection = target.ownerDocument?.getSelection?.()
       const kept =
         range && target === before
           ? selection?.rangeCount && target.contains(selection.anchorNode)
@@ -991,7 +958,7 @@ function createPopupLayer<
             : range
           : undefined
       restoreFocus(target)
-      if (activeElement() !== target) {
+      if (driver.focused() !== target) {
         return false
       }
       if (kept && target.contains(kept.range.startContainer)) {
@@ -1052,7 +1019,7 @@ function createPopupLayer<
       if (!shown || !store.get().open) {
         return
       }
-      const active = activeElement()
+      const active = driver.focused()
       // A target that can't take focus, like a disabled button, would leave
       // focus behind the popup, so the content takes it.
       if (
@@ -1068,7 +1035,7 @@ function createPopupLayer<
     if (openedOnPress) {
       // The pointer can reach an item before the frame, which focuses it.
       requestAnimationFrame(() => {
-        const active = activeElement()
+        const active = driver.focused()
         if (!shown || !active || !composedContains(shown.el, active)) {
           run()
         }
@@ -1085,11 +1052,9 @@ function createPopupLayer<
     // Mounted open, like a dialog a menu item opens, focus returns to what
     // had it as the popup mounted, since no open recorded it.
     if (opener === "initial" && !before) {
-      const active = activeElement()
+      const active = driver.focused()
       openedFrom(
-        active &&
-          active !== active.ownerDocument.body &&
-          !composedContains(el, active)
+        active && !driver.isRoot(active) && !composedContains(el, active)
           ? active
           : undefined
       )
@@ -1106,17 +1071,15 @@ function createPopupLayer<
       })
     }
     if (!config.inline) {
-      host.setAttribute("popover", "manual")
-      try {
-        host.showPopover()
-      } catch {}
+      driver.top.show(host)
     }
     // Content that binds open wasn't showing before, so nothing in it is moving.
     if (binding) {
       entering.add(el)
     }
-    if (config.position && options.position) {
-      const placement = options.position(
+    const positioning = driver.position ?? options.position
+    if (config.position && positioning) {
+      const placement = positioning(
         () => config.anchor?.() ?? options.trigger(),
         el,
         config.position,
@@ -1131,11 +1094,8 @@ function createPopupLayer<
         cleanups.push(config.rendered(placement.follow))
       }
     }
-    if (!config.inline && !supportsTopLayer() && !host.style.zIndex) {
-      host.style.zIndex = "2147483000"
-    }
     cleanups.push(
-      animateIn(
+      driver.presence.in(
         el,
         enterPending
           ? () => {
@@ -1169,7 +1129,7 @@ function createPopupLayer<
     }
     for (
       let node: Element | null = returnsTo ?? null;
-      node && node !== el.ownerDocument.body;
+      node && !driver.isRoot(node);
       node = node.parentElement
     ) {
       const { nextElementSibling: next, previousElementSibling: previous } =
@@ -1209,7 +1169,8 @@ function createPopupLayer<
         outsideBox({ x, y }, el.getBoundingClientRect()),
       returnTarget,
       onOutsidePress: (event) => {
-        const target = event.composedPath()[0] as Element | undefined
+        const target = (event.composedPath?.()[0] ?? event.target) as
+          Element | undefined
         options.close("outside-press", {
           event,
           focus: outsidePressFocus({
@@ -1244,20 +1205,20 @@ function createPopupLayer<
     }
     layer = own
     layerParts.set(own, [el, ...(backdrop ? [backdrop] : [])])
-    cleanups.push(pushLayer(own))
+    cleanups.push(pushLayer(own, driver.listen))
     showsAgain.set(own, {
       inside: (outer) =>
         outer.contains(el) || (!!trigger && outer.contains(trigger)),
       again: () => {
-        const focused = activeElement()
+        const focused = driver.focused()
         hide()
         for (const part of [host, backdrop]) {
-          try {
-            part?.hidePopover()
-          } catch {}
+          if (part) {
+            driver.top.hide(part)
+          }
         }
         show()
-        if (focused && focused !== activeElement()) {
+        if (focused && focused !== driver.focused()) {
           ;(focused as HTMLElement).focus({ preventScroll: true })
         }
       },
@@ -1292,8 +1253,11 @@ function createPopupLayer<
       }
       // The lock measures the page, so it goes before the page turns inert,
       // while layout is still clean. After it, that read restyles half the page.
-      releaseLock = lockScroll(el.ownerDocument, el)
-      const inert = inertOutside(keep)
+      if (!driver.modal) {
+        return
+      }
+      releaseLock = driver.modal.lock(el)
+      const inert = driver.modal.inert(keep)
       own.keep = inert.keep
       releaseInert = releaseOwnInert = inert
     }
@@ -1314,7 +1278,7 @@ function createPopupLayer<
         if (!store.get().open) {
           return
         }
-        const focused = activeElement()
+        const focused = driver.focused()
         freezePage()
         // Focus that rested on the page, inert now, moves in.
         if (
@@ -1361,7 +1325,7 @@ function createPopupLayer<
         }
       }
     }
-    if (tabMode() === "flow" && behavior.dismissOnFocusLoss) {
+    if (driver.tree && tabMode() === "flow" && behavior.dismissOnFocusLoss) {
       let press: MouseEvent | undefined
       cleanups.push(
         on(
@@ -1404,9 +1368,12 @@ function createPopupLayer<
         })
       )
     }
-    cleanups.push(guardFrames(el, () => tabMode() === "trap"))
-    if (behavior.closeWatcher) {
-      const stop = watchClose((event) =>
+    if (driver.tree) {
+      cleanups.push(guardFrames(el, () => tabMode() === "trap"))
+    }
+    // Without a DOM, the system's back is for whatever is on top.
+    if (behavior.closeWatcher || !driver.tree) {
+      const stop = driver.back?.((event) =>
         options.close("back", { event, focus: true })
       )
       if (stop) {
@@ -1445,7 +1412,7 @@ function createPopupLayer<
       store.get().open &&
       !focusPending &&
       tabMode() === "trap" &&
-      focusIsLost()
+      focusIsLost(driver)
     ) {
       focusPending = true
     }
@@ -1468,9 +1435,7 @@ function createPopupLayer<
       // A framework can detach and reattach a live element, like React's
       // StrictMode. Hiding would send focus back to the trigger.
       if (!store.get().mounted && !config.inline) {
-        try {
-          host.hidePopover()
-        } catch {}
+        driver.top.hide(host)
       }
     }
   }
@@ -1486,24 +1451,15 @@ function createPopupLayer<
 
   function showBackdrop(backdrop: HTMLElement, inline = false) {
     backdrop.removeAttribute("hidden")
-    if (inline) {
-      return animateIn(backdrop)
+    if (!inline) {
+      driver.top.show(backdrop)
     }
-    backdrop.setAttribute("popover", "manual")
-    try {
-      backdrop.showPopover()
-    } catch {}
-    if (!supportsTopLayer() && !backdrop.style.zIndex) {
-      backdrop.style.zIndex = "2147483000"
-    }
-    return animateIn(backdrop)
+    return driver.presence.in(backdrop)
   }
 
   function hideBackdrop(backdrop: HTMLElement) {
     if (!store.get().mounted) {
-      try {
-        backdrop.hidePopover()
-      } catch {}
+      driver.top.hide(backdrop)
     }
   }
 
@@ -1539,7 +1495,7 @@ function createPopupLayer<
     const stops = composedTabbables(popup)
     const first = stops[0]
     const last = stops.at(-1)
-    const active = activeElement()
+    const active = driver.focused()
     const atStart = !first || active === first || active === popup
     const atEnd = !last || active === last
     // The browser visits every positive tabindex in the page before the rest,
@@ -1665,14 +1621,12 @@ function createPopupLayer<
         bound = undefined
         if (shown?.el === el) {
           // Some frameworks remove the element first, and its focus is on the body by now.
-          const active = activeElement()
+          const active = driver.focused()
           const held =
             store.get().open &&
             behavior.movesFocus &&
             !quiet &&
-            (!active ||
-              active === el.ownerDocument.body ||
-              composedContains(el, active))
+            (!active || driver.isRoot(active) || composedContains(el, active))
           const from = upstream
           hide()
           // Removed from the page while open, like a dialog rendered only
@@ -1682,7 +1636,7 @@ function createPopupLayer<
             const range = caret
             caret = undefined
             queueMicrotask(() => {
-              if (!bound && !el.isConnected && focusIsLost()) {
+              if (!bound && !el.isConnected && focusIsLost(driver)) {
                 returnFocus(el, from, true, range, setting)
               }
             })
@@ -1756,15 +1710,13 @@ function createPopupLayer<
       const inline = !!bound?.config.inline
       shown.backdrop = backdrop
       const stop = showBackdrop(backdrop, inline)
-      const active = activeElement()
+      const active = driver.focused()
       if (!inline) {
-        try {
-          host.hidePopover()
-          host.showPopover()
-        } catch {}
+        driver.top.hide(host)
+        driver.top.show(host)
       }
       // Hiding sends focus back to where it was before. Put it back.
-      if (active && active !== activeElement()) {
+      if (active && active !== driver.focused()) {
         active.focus({ preventScroll: true })
       }
       const release = layer?.keep?.(backdrop)

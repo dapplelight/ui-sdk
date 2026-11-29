@@ -11,6 +11,7 @@ import {
   createTabsController,
 } from "../src/tabs"
 import { Pressable, Text } from "react-native"
+import { focusLog as focuses, scrolls } from "./recorders"
 import {
   act,
   byRole,
@@ -26,15 +27,10 @@ import {
 // Counts what core asks every host for, to hold the budget in
 // tests/perf/budgets.ts (`tabs.arrow-key`).
 const calls: Record<string, number> = {}
-
-// Test-renderer hosts are plain objects, so each gets recorders for the
-// `focus()` and `scrollTo()` a native host would run.
-const { focuses, scrolls } = vi.hoisted(() => ({
-  focuses: [] as unknown[],
-  scrolls: [] as { x?: number; y?: number; animated?: boolean }[],
-}))
 vi.mock("../src/host-element", async (original) => {
-  const module = await original<typeof import("../src/host-element")>()
+  const module = (await import("./recorders")).recording(
+    await original<typeof import("../src/host-element")>()
+  )
   return {
     ...module,
     createHostElement() {
@@ -46,25 +42,9 @@ vi.mock("../src/host-element", async (original) => {
           return call(...args)
         }
       }
-      const attach = element.attach
-      element.attach = (next) => {
-        const host = next as Record<string, any> | null
-        if (host) {
-          host.focus = () => focuses.push(host.props.accessibilityLabel)
-          host.scrollTo = (options: (typeof scrolls)[number]) =>
-            scrolls.push(options)
-        }
-        attach(next)
-      }
       return element
     },
   }
-})
-
-// React Native has both; Node has neither.
-Object.assign(globalThis, {
-  requestAnimationFrame: (run: () => void) => setTimeout(run, 0),
-  cancelAnimationFrame: (id: ReturnType<typeof setTimeout>) => clearTimeout(id),
 })
 
 beforeEach(() => {
