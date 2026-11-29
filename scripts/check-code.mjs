@@ -189,7 +189,6 @@ const undocumentedExports = new Set([
   "CommandItems",
   "ListboxItems",
   "MenuItems",
-  "PopupHost",
   "SelectItems",
   "TreeItems",
   "TriggerMenuItems",
@@ -789,6 +788,9 @@ function checkPublicDocsPages() {
   const text = readdirSync(docs, { recursive: true })
     .filter((file) => file.endsWith(".mdx"))
     .map((file) => readFileSync(path.join(docs, file), "utf8"))
+    .concat(
+      readFileSync(path.join(root, "packages/react-native/README.md"), "utf8")
+    )
     .join("\n")
   const named = new Set(text.match(/\b[A-Za-z_$][\w$]*\b/g))
   const isPrimitive = (declaration) => {
