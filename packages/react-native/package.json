@@ -23,6 +23,8 @@
   },
   "bugs": "https://github.com/vercel-labs/ui/issues",
   "exports": {
+    "./menu": "./src/menu.tsx",
+    "./popup-host": "./src/popups/popup-host.tsx",
     "./primitive": "./src/primitive.ts",
     "./switch": "./src/switch.tsx"
   },
@@ -32,6 +34,14 @@
   ],
   "publishConfig": {
     "exports": {
+      "./menu": {
+        "types": "./dist/menu.d.ts",
+        "default": "./dist/menu.js"
+      },
+      "./popup-host": {
+        "types": "./dist/popups/popup-host.d.ts",
+        "default": "./dist/popups/popup-host.js"
+      },
       "./primitive": {
         "types": "./dist/primitive.d.ts",
         "default": "./dist/primitive.js"
