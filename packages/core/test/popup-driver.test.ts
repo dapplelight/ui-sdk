@@ -11,6 +11,7 @@ import {
 // A stand-in for a native view: no document, no tree, no layout.
 class Host {
   isConnected = true
+  ownerDocument = {}
   attributes = new Map<string, string>()
   children: Host[] = []
   setAttribute = (name: string, value: string) =>

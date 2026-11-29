@@ -950,7 +950,7 @@ function createPopupLayer<
         return false
       }
       // A caret the app placed in it while open wins over the saved one.
-      const selection = target.ownerDocument?.getSelection()
+      const selection = target.ownerDocument?.getSelection?.()
       const kept =
         range && target === before
           ? selection?.rangeCount && target.contains(selection.anchorNode)

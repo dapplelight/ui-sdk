@@ -493,7 +493,7 @@ function escapeTop(
     return
   }
   const top = active()
-    .filter((layer) => documentOf(layer) === doc)
+    .filter((layer) => !doc || documentOf(layer) === doc)
     .at(-1)
   if (!top?.onEscape || (from && top !== from)) {
     return
