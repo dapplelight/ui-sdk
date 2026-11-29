@@ -348,11 +348,14 @@ function popupContent<State extends PopupState, Api extends PopupApi>(
         }
       }
       name()
-      const observer = new MutationObserver(name)
-      observer.observe(el, { attributeFilter: ["aria-label"] })
+      const observer =
+        typeof MutationObserver === "undefined"
+          ? undefined
+          : new MutationObserver(name)
+      observer?.observe(el, { attributeFilter: ["aria-label"] })
       const unbind = bindPopupContent(el, part.api.internal, part.key, part)
       return () => {
-        observer.disconnect()
+        observer?.disconnect()
         unbind?.()
       }
     },
