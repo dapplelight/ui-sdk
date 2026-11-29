@@ -343,7 +343,10 @@ function sliderApiBody(
             return
           }
           gesture.index = thumbForDirection(gesture.stack, direction)
-          thumbInput(gesture.index)?.focus({ preventScroll: true, focusVisible: false })
+          thumbInput(gesture.index)?.focus({
+            preventScroll: true,
+            focusVisible: false,
+          })
           store.set({ active: gesture.index })
         }
         if (
