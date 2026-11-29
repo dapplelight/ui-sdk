@@ -400,8 +400,13 @@ Counts: 22 spec cases, 11 pass, 5 partial, 6 skip, 0 fail. 26 tests in `test/che
 | with deselectable off, the pressed toggle stays pressed                       | pass   | same title                                                                                                                                                 |
 | pressed values are reported in the order the toggles appear                   | pass   | same title                                                                                                                                                 |
 | a controller sets the pressed toggles from anywhere                           | pass   | same title                                                                                                                                                 |
-| six cases for Button (pending, submit, mouse or keyboard, link)               | skip   | They test Button, which has no native component yet                                                                                                        |
-| a decorative separator is hidden from assistive technology                    | skip   | It tests Separator, which has no native component yet                                                                                                      |
+| a Promise from the handler makes the button pending until it settles          | pass   | `button.test.tsx`, same title                                                                                                                              |
+| a pending button ignores presses                                              | pass   | `button.test.tsx`, same title                                                                                                                              |
+| a pending submit button blocks a second submit, also from Enter in a field    | skip   | There is no form                                                                                                                                           |
+| a rejected Promise ends the pending state                                     | pass   | `button.test.tsx`, same title                                                                                                                              |
+| the handler hears whether a mouse or the keyboard pressed the button          | pass   | `button.test.tsx`: `touch` or `keyboard`                                                                                                                   |
+| a button rendered as a link stays a link, and follows it                      | skip   | There are no links on native                                                                                                                               |
+| a decorative separator is hidden from assistive technology                    | pass   | same title: one `separator` and one `none`                                                                                                                 |
 | **other toggle files**                                                        |        |                                                                                                                                                            |
 | toggle.a11y.spec.ts: 5 axe audits, groups named, accessibility tree (7 cases) | skip   | They read a DOM. The roles, labels and states are tested above                                                                                             |
 | toggle.kitchen-sink.spec.ts: every variant renders and responds               | skip   | The kitchen sink is a web page                                                                                                                             |
@@ -412,7 +417,7 @@ Counts: 22 spec cases, 11 pass, 5 partial, 6 skip, 0 fail. 26 tests in `test/che
 
 Beyond the spec: a controlled toggle and a style function of the state.
 
-Counts: 66 spec cases, 32 pass, 0 partial, 34 skip, 0 fail. 65 tests in `test/toggle.test.tsx`, 34 pass, and 31 skipped with a reason.
+Counts: 66 spec cases, 37 pass, 0 partial, 29 skip, 0 fail. 61 tests in `test/toggle.test.tsx`, 35 pass, and 26 skipped with a reason.
 
 Native has no pressed state, so `aria-pressed` reaches the host as `accessibilityState.checked`. A press in a group moves focus to the toggle on a browser, and on native it reads `ownerDocument` from the host, which core's toggle did not before.
 
@@ -665,6 +670,35 @@ Open questions, with what the adapter does now:
 
 `container` is accepted and ignored on `Popover` and `PopoverContent`: a `PopupHost` is where it renders.
 
+## Button: `tests/specs/button.spec.ts`
+
+| Spec case                                                                           | Result  | Native test or reason                                                                                                                                                  |
+| ----------------------------------------------------------------------------------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| clicking a button runs its handler                                                  | pass    | same title, through `onPress`                                                                                                                                          |
+| Space presses a focused button                                                      | pass    | `Space presses a focused button`: on release, from `onKeyDown` and `onKeyUp`                                                                                           |
+| Enter presses a focused button                                                      | pass    | same title                                                                                                                                                             |
+| a submit button submits its form                                                    | skip    | There is no form. `Button` takes no `type`                                                                                                                             |
+| a reset button resets its form                                                      | skip    | There is no form                                                                                                                                                       |
+| a disabled button can't be focused or pressed                                       | pass    | same title: `accessibilityState.disabled`, `focusable` false, and no press runs                                                                                        |
+| focusable when disabled: it stays focusable and says it's disabled                  | pass    | same title                                                                                                                                                             |
+| focusable when disabled: Tab reaches it                                             | skip    | The OS owns focus order. The test above checks it stays `focusable`                                                                                                    |
+| focusable when disabled: clicking it runs nothing and submits nothing               | partial | `clicking it runs nothing`. Nothing to submit                                                                                                                          |
+| focusable when disabled: Space on it runs nothing and submits nothing               | partial | `on it runs nothing` with the Space key. Nothing to submit                                                                                                             |
+| focusable when disabled: Enter on it runs nothing and submits nothing               | partial | `on it runs nothing` with the Enter key. Nothing to submit                                                                                                             |
+| pending: a returned Promise makes it busy, and it keeps focus until it settles      | partial | same title. `busy` in `accessibilityState` stands for `aria-busy`. `data-pending` has no native form, so the test reads `pending` from the state a style function gets |
+| pending: while pending, it says it's unavailable with aria-disabled and keeps focus | pass    | `while pending, it says it's unavailable and keeps focus`                                                                                                              |
+| pending: still pending after a second, it tells screen readers it's loading         | skip    | The announcer writes to a DOM live region. `busy` in the accessibility state is the native signal                                                                      |
+| pending: a rejected Promise ends the pending state                                  | pass    | same title                                                                                                                                                             |
+| a button rendered as a link stays a link                                            | skip    | There are no links on native                                                                                                                                           |
+
+The Button cases in `toggle.enhancements.spec.ts` are ported here with their own titles: a Promise from the handler makes the button pending, a pending button ignores presses, a rejected Promise, and the handler hears whether a mouse or the keyboard pressed it (`touch` or `keyboard`). Its submit and link cases skip for the reasons above.
+
+Beyond the spec: a style function of the state, and a Pressable prop reaching the host.
+
+`Button` renders a `Pressable` with `role="button"`. Its handler is `onPress(event, details)`, where `event` is the press the adapter builds (`nativeEvent` and `preventDefault`), not React Native's own responder event. A press the app's handler is told about passes through core's `action` option, so pending, errors and `details.source` come from core.
+
+Counts: 16 spec cases, 7 pass, 4 partial, 5 skip, 0 fail. 24 tests in `test/button.test.tsx`, 17 pass and 7 skipped with a reason.
+
 ## Hardware keys on a device
 
 The parts take `onKeyDown` and `onKeyUp`, the only key props React Native 0.86 has on `View` and `Pressable`. It has no `keyDownEvents`: that prop belongs to the macOS and Windows forks. The tests send those events directly, so they pass whether or not a device delivers any.
@@ -705,7 +739,7 @@ Statuses: done, next (maps directly, copy Switch), needs native design (an open 
 | accordion         | done                                          |
 | autocomplete      | needs native design (popup)                   |
 | avatar            | next                                          |
-| button            | next                                          |
+| button            | done                                          |
 | calendar          | next                                          |
 | carousel          | needs native design (scroll and gesture)      |
 | checkbox          | done                                          |

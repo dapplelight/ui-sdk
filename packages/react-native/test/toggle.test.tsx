@@ -7,6 +7,7 @@ import {
   ToggleIcon,
   createToggleGroupController,
 } from "../src/toggle"
+import { Separator } from "../src/separator"
 import { focusLog as focuses } from "./recorders"
 import {
   act,
@@ -439,6 +440,18 @@ describe("enhancements", () => {
     expect(pressed(root, "Bold")).toBe(false)
     expect(out.at(-1)).toBe("formatting: none")
   })
+
+  test("a decorative separator is hidden from assistive technology", async () => {
+    const { root } = await render(
+      <>
+        <Separator />
+        <Separator decorative />
+      </>
+    )
+    const roles = hostNodes(root).map((node) => node.props.role)
+    expect(roles.filter((role) => role === "separator")).toHaveLength(1)
+    expect(roles.filter((role) => role === "none")).toHaveLength(1)
+  })
 })
 
 describe("right to left", () => {
@@ -487,16 +500,11 @@ describe("not applicable", () => {
     "class names follow the part's state",
     "toggles rendered as spans are toggle buttons with roving focus",
     "a separator rendered as a rule keeps its role",
-    "a Promise from the handler makes the button pending until it settles",
-    "a pending button ignores presses",
     "a pending submit button blocks a second submit, also from Enter in a field",
-    "a rejected Promise ends the pending state",
-    "the handler hears whether a mouse or the keyboard pressed the button",
     "a button rendered as a link stays a link, and follows it",
-    "a decorative separator is hidden from assistive technology",
   ]) {
     test.skip(name, () => {
-      // It tests Button or Separator, which have no native component yet, or a link or class name a native host lacks.
+      // A form, a link or a class name, which a native host lacks.
     })
   }
 })
