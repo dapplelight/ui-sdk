@@ -1,44 +1,32 @@
-import * as React from "react"
+import type * as React from "react"
 import {
-  act,
-  create,
-  type ReactTestInstance,
-  type ReactTestRenderer,
-} from "react-test-renderer"
-
-Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
-
-let renderer: ReactTestRenderer | undefined
+  cleanup,
+  fireEvent,
+  render as renderNative,
+} from "@testing-library/react-native/pure"
+import type { TestInstance } from "test-renderer"
 
 async function render(element: React.ReactElement) {
-  await act(async () => {
-    renderer = create(element)
-  })
-  return renderer!
+  const { container, rerender } = await renderNative(element)
+  return { root: container, update: rerender }
 }
 
-async function cleanup() {
-  await act(async () => renderer?.unmount())
-  renderer = undefined
-}
+const hostNodes = (root: TestInstance) => root.queryAll(() => true)
 
-const hostNodes = (root: ReactTestInstance) =>
-  root.findAll((node) => typeof node.type === "string")
-
-const byRole = (root: ReactTestInstance, role: string) =>
+const byRole = (root: TestInstance, role: string) =>
   hostNodes(root).find((node) => node.props.role === role)!
 
 async function fire(
-  node: ReactTestInstance,
+  node: TestInstance,
   handler: string,
   event: object = { nativeEvent: {} }
 ) {
-  await act(async () => node.props[handler](event))
+  await fireEvent(node, handler.replace(/^on/, ""), event)
 }
 
-const press = (node: ReactTestInstance) => fire(node, "onPress")
+const press = (node: TestInstance) => fire(node, "onPress")
 
-async function pressKey(node: ReactTestInstance, key: string) {
+async function pressKey(node: TestInstance, key: string) {
   await fire(node, "onKeyDown", { nativeEvent: { key } })
   await fire(node, "onKeyUp", { nativeEvent: { key } })
 }

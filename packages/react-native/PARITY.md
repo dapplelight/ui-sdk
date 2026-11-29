@@ -23,13 +23,14 @@ Counts: 8 spec cases, 6 pass, 1 partial, 1 skip, 0 fail. 17 tests in all, 17 pas
 
 ## Test harness
 
-The proposal promised React Native Testing Library. These tests use `react-test-renderer` against a small stub of `react-native` (`test/react-native-stub.tsx`, aliased in `vitest.config.ts`), with helpers named like RNTL's (`render`, `press`, `fire`, `byRole`) in `test/helpers.tsx`. Why:
+The tests run on the real `react-native` with React Native Testing Library 14 (`test-renderer` underneath), through helpers in `test/helpers.tsx` named like RNTL's (`render`, `press`, `fire`, `byRole`).
 
-- `react-native` can't be installed under this repo's `trustPolicy: no-downgrade`. pnpm stops on `semver@6.3.1`, a dependency of `react-native` (through `jest`, `babel-plugin-istanbul` and `metro-source-map`): `ERR_PNPM_TRUST_DOWNGRADE High-risk trust downgrade for "semver@6.3.1"`. Allowing it needs `trustPolicyExclude: [semver@6.3.1]` in `pnpm-workspace.yaml`, which is a maintainers' call, so it wasn't made.
-- RNTL needs `react-native` and its jest preset, so it is blocked by the same error.
-- `react-test-renderer` is deprecated in React 19. RNTL 14 moves to `test-renderer`, which isn't installed either.
+Vitest can't load `react-native` as is, so `test/setup.mjs` does what the Jest preset does, in a few lines:
 
-Once the exclusion lands: add `react-native` and `@testing-library/react-native` as devDependencies, restore the `react-native` peer dependency, delete `test/react-native-stub.tsx` and `types/react-native.d.ts`, and swap the helpers for RNTL's `render`, `screen.getByRole` and `fireEvent.press`. The test bodies stay as they are. Until then `types/react-native.d.ts` declares the few `View` and `Pressable` props the package uses.
+- A Node hook compiles React Native's Flow source with `@react-native/babel-preset` and picks the `.ios.js` file where React Native has one.
+- Native modules are stubbed through `__turboModuleProxy`, and `ViewNativeComponent` is a plain `View` host.
+
+Real React Native moves `aria-label` to `accessibilityLabel` on the host and keeps no `disabled` prop there, so the tests read those.
 
 ## Components
 

@@ -32,7 +32,8 @@ function Settings({ log }: { log: string[] }) {
 
 const named = (root: Parameters<typeof byRole>[0], label: string) =>
   hostNodes(root).find(
-    (node) => node.props.role === "switch" && node.props["aria-label"] === label
+    (node) =>
+      node.props.role === "switch" && node.props.accessibilityLabel === label
   )!
 
 test("starts in its default state", async () => {
@@ -122,9 +123,7 @@ test("a controlled switch follows its prop", async () => {
   await press(byRole(renderer.root, "switch"))
   expect(onCheckedChange).toHaveBeenCalledWith(true, expect.anything())
   expect(checked(byRole(renderer.root, "switch"))).toBe(false)
-  await import("react-test-renderer").then(({ act }) =>
-    act(async () => renderer.update(view(true)))
-  )
+  await renderer.update(view(true))
   expect(checked(byRole(renderer.root, "switch"))).toBe(true)
 })
 
@@ -135,7 +134,6 @@ test("a disabled switch ignores presses and says so", async () => {
   )
   const node = byRole(root, "switch")
   expect(node.props.accessibilityState.disabled).toBe(true)
-  expect(node.props.disabled).toBe(true)
   await press(node)
   expect(onCheckedChange).not.toHaveBeenCalled()
 })
