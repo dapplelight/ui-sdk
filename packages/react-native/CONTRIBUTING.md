@@ -20,5 +20,5 @@ Every component follows the same steps. Switch is the model: copy `src/switch.ts
 - Core runs against a stand-in for the DOM element (`src/host-element.ts`). If core reads something it lacks, add it there, not a global `document`. A global `document` would turn on every browser-only branch in core.
 - Presses report `touch` and keys report `keyboard`. Keys come from hardware keyboards only, so a behavior that needs one must have a press path.
 - A part's style and children functions take the part's state, not `Pressable`'s `pressed`.
-- Popups have no top layer. Wait for the portal design before porting a popup.
+- Popups have no top layer. A popup part renders through `renderPopup` into a `PopupHost`, on the native popup driver. Copy `src/menu.tsx`.
 - A core change is its own commit, tiny, with a test that fails without it.

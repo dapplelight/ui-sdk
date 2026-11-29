@@ -189,6 +189,7 @@ const undocumentedExports = new Set([
   "CommandItems",
   "ListboxItems",
   "MenuItems",
+  "PopupHost",
   "SelectItems",
   "TreeItems",
   "TriggerMenuItems",
