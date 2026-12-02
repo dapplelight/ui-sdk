@@ -235,3 +235,29 @@ describe("waterfall parts select on their own row", () => {
     instance.destroy()
   })
 })
+
+describe("keys from a renderer with its own elements", () => {
+  test("a row's keys work when its element isn't an HTMLElement", () => {
+    const instance = waterfall({ id: "w", items })
+    // What a renderer binds in place of a DOM element.
+    const row = {
+      closest: () => row,
+      querySelectorAll: () => [],
+      focus() {},
+      offsetHeight: 0,
+      parentElement: null,
+    }
+    const event = {
+      key: "ArrowRight",
+      target: row,
+      defaultPrevented: false,
+      altKey: false,
+      ctrlKey: false,
+      metaKey: false,
+      shiftKey: false,
+      preventDefault() {},
+    } as unknown as KeyboardEvent
+    instance.api.internal.keydown(event, row as unknown as HTMLElement, "page")
+    expect(instance.api.getExpanded()).toEqual(["page"])
+  })
+})

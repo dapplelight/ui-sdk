@@ -56,6 +56,11 @@ type Why<Reason> = { reason: Reason; event?: Event }
 
 const cellSelector = '[role="gridcell"], [role="rowheader"]'
 
+// Whether an event's target is an element. Not `instanceof HTMLElement`, which
+// a renderer's own element stand-in, like React Native's, isn't an instance of.
+const isElement = (target: unknown): target is HTMLElement =>
+  typeof (target as HTMLElement | null)?.closest === "function"
+
 // A row's cells in order, not counting those of a waterfall nested in one.
 const cellsOf = (row: HTMLElement) =>
   Array.from(row.querySelectorAll<HTMLElement>(cellSelector)).filter(
@@ -295,7 +300,7 @@ function waterfallApiBody(
     if (
       event.defaultPrevented ||
       event.altKey ||
-      !(target instanceof HTMLElement) ||
+      !isElement(target) ||
       target.closest('[role="row"]') !== row
     ) {
       return
@@ -394,10 +399,7 @@ function waterfallApiBody(
   // Focus landing on a row or one of its cells moves the tab stop there.
   function focusin(event: FocusEvent, row: HTMLElement, key: string) {
     const target = event.target
-    if (
-      !(target instanceof HTMLElement) ||
-      target.closest('[role="row"]') !== row
-    ) {
+    if (!isElement(target) || target.closest('[role="row"]') !== row) {
       return
     }
     if (target === row) {
