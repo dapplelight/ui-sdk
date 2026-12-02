@@ -30,6 +30,7 @@
     "./collapsible": "./src/collapsible.tsx",
     "./field": "./src/field.tsx",
     "./label": "./src/label.tsx",
+    "./listbox": "./src/listbox.tsx",
     "./menu": "./src/menu.tsx",
     "./meter": "./src/meter.tsx",
     "./pagination": "./src/pagination.tsx",
@@ -79,6 +80,10 @@
       "./label": {
         "types": "./dist/label.d.ts",
         "default": "./dist/label.js"
+      },
+      "./listbox": {
+        "types": "./dist/listbox.d.ts",
+        "default": "./dist/listbox.js"
       },
       "./menu": {
         "types": "./dist/menu.d.ts",

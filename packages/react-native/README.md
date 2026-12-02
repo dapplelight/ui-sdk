@@ -32,6 +32,7 @@ Import each component from its own entry.
 - `Toolbar`, `ToolbarButton`, `ToolbarGroup` and `ToolbarSeparator` (no link or input) from from `@ui-sdk/react-native/toolbar`
 - `Pagination`, `PaginationList`, `PaginationItem`, `PaginationLink`, `PaginationPrevious`, `PaginationNext`, `PaginationFirst`, `PaginationLast` and `PaginationEllipsis` from `@ui-sdk/react-native/pagination`
 - `Rating` and `RatingItem` from `@ui-sdk/react-native/rating`
+- `Listbox`, `ListboxItem`, `ListboxItemIndicator`, `ListboxItemIcon`, `ListboxGroup`, `ListboxGroupLabel`, `ListboxSeparator` and `ListboxItems` from `@ui-sdk/react-native/listbox`
 
 ```tsx
 import { Text } from "react-native"
