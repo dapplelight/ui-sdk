@@ -197,7 +197,12 @@ function createListboxKeyboard({
     }
     const pointer = event as MouseEvent | undefined
     const source = event ? sourceOf(event) : "touch"
-    const modifiers = !!pointer && source !== "touch" && source !== "virtual"
+    // A press no pointer made, like a native tap, has no modifier keys either.
+    const modifiers =
+      !!pointer &&
+      source !== "touch" &&
+      source !== "virtual" &&
+      source !== "programmatic"
     // A range with no anchor, like after the selection was cleared, starts at the option pressed.
     if (modifiers && pointer.shiftKey) {
       return extend(key, { from: null, additive: additive(pointer) }, why)

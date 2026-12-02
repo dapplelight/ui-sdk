@@ -130,6 +130,22 @@ describe("listbox", () => {
     }
   })
 
+  test("a press no pointer made, like a native tap, toggles with multiple and automatic activation", () => {
+    const instance = listbox({
+      id: "l",
+      items,
+      multiple: true,
+      activation: "automatic",
+    })
+    // An event the platform didn't mark as trusted, with no modifier keys.
+    const tap = { type: "click", shiftKey: false, ctrlKey: false } as Event
+    instance.api.internal.press("basil", tap)
+    instance.api.internal.press("onion", tap)
+    expect(instance.api.getValue()).toEqual(["basil", "onion"])
+    instance.api.internal.press("basil", tap)
+    expect(instance.api.getValue()).toEqual(["onion"])
+  })
+
   test("a read-only listbox doesn't change", () => {
     const instance = listbox({
       id: "l",
