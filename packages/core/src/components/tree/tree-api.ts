@@ -1155,7 +1155,7 @@ function treeApiBody(
         // The checkbox doesn't select or run the item.
         event?.preventDefault()
         const el = itemElement(key)
-        if (el && document.activeElement !== el) {
+        if (el && el.ownerDocument.activeElement !== el) {
           el.focus({ preventScroll: true })
         }
         toggleChecked(key, { reason: "item-press", event })

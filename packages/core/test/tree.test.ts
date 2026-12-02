@@ -672,6 +672,17 @@ describe("checkboxes", () => {
     expect(instance.api.checkedState("a")).toBe("indeterminate")
   })
 
+  test("pressing a checkbox reads the item's own document, so it works where there is no global one", () => {
+    const { instance } = render({ items: data, checkable: true, mode: "none" })
+    vi.stubGlobal("document", undefined)
+    try {
+      instance.api.internal.pressCheckbox("README.md")
+    } finally {
+      vi.unstubAllGlobals()
+    }
+    expect(instance.api.getChecked()).toEqual(["README.md"])
+  })
+
   test("development builds warn when checkboxes and a selection are both on", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {})
     tree({ id: "t", checkable: true })
