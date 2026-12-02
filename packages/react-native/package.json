@@ -45,7 +45,8 @@
     "./switch": "./src/switch.tsx",
     "./tabs": "./src/tabs.tsx",
     "./toggle": "./src/toggle.tsx",
-    "./toolbar": "./src/toolbar.tsx"
+    "./toolbar": "./src/toolbar.tsx",
+    "./tree": "./src/tree.tsx"
   },
   "sideEffects": false,
   "files": [
@@ -144,6 +145,10 @@
       "./toolbar": {
         "types": "./dist/toolbar.d.ts",
         "default": "./dist/toolbar.js"
+      },
+      "./tree": {
+        "types": "./dist/tree.d.ts",
+        "default": "./dist/tree.js"
       },
       "./package.json": "./package.json"
     }

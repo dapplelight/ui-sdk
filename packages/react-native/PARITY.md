@@ -1103,6 +1103,77 @@ Beyond the spec: a data listbox rendering its items, groups and separators, and 
 
 Counts: 118 spec cases, 43 pass, 18 partial, 57 skip, 0 fail. 119 tests in `test/listbox.test.tsx`, 62 pass and 57 skipped with a reason.
 
+## Tree: `tests/specs/tree*.spec.ts`
+
+Done. `Tree` is a `View` with the tree role, `TreeItem` a `Pressable` with the treeitem role, `TreeItemLabel` a `Text`, and the indicator and checkbox a `Pressable` each. Items nest in their parent's `TreeGroup`, as on web, so a press on an item's own row reaches that item and a press on a child reaches the child. A group opens and closes at once, with no height animation, like Accordion's panel. A data tree (`items`) renders its labels and checkboxes but no indicator: add `TreeItemIndicator` with your own markup for an arrow. Keys reach core from a hardware keyboard only, so every action has a press: the row expands a branch, the indicator expands without selecting, the checkbox checks.
+
+| Spec case                                                                   | Result  | Native test or reason                                                                         |
+| --------------------------------------------------------------------------- | ------- | --------------------------------------------------------------------------------------------- |
+| **tree.spec**                                                               |         |                                                                                               |
+| branches start collapsed, and only top-level items show                     | pass    | same title, `aria-expanded` is `accessibilityState.expanded`                                  |
+| clicking a branch expands it and shows its children                         | pass    | same title                                                                                    |
+| clicking the indicator expands without selecting                            | partial | same title, without the focus check: a press on the indicator does not move focus to its item |
+| a change can be canceled                                                    | pass    | same title                                                                                    |
+| a default can expand nested branches                                        | pass    | same title                                                                                    |
+| a controller expands and collapses everything                               | pass    | same title                                                                                    |
+| reveal expands an item's ancestors and focuses it                           | pass    | same title                                                                                    |
+| Tab reaches the tree once, on the first item                                | partial | same title, asserts the first item alone is `focusable`. The OS owns Tab                      |
+| Down and Up move between the items that show                                | pass    | same title                                                                                    |
+| Right expands a branch, then moves to its first child                       | pass    | same title                                                                                    |
+| Right on a leaf does nothing                                                | pass    | same title                                                                                    |
+| Left collapses a branch, then moves to its parent                           | pass    | same title                                                                                    |
+| Home and End move to the first and last items that show                     | pass    | same title                                                                                    |
+| * expands every branch beside the focused item                              | pass    | same title                                                                                    |
+| Alt+Right expands a branch and everything in it                             | pass    | same title                                                                                    |
+| typing moves to the next item that starts with the text                     | pass    | same title                                                                                    |
+| Enter selects the item and runs its action                                  | pass    | same title                                                                                    |
+| a key on a nested item acts on that item only                               | pass    | same title                                                                                    |
+| clicking an item selects it alone                                           | pass    | same title                                                                                    |
+| the selected item takes the tab stop                                        | partial | same title, asserts the selected item alone is `focusable`. The OS owns Tab                   |
+| disabled items take focus but can't be selected                             | pass    | same title                                                                                    |
+| with multiple selection, Shift+Down extends and Ctrl+A selects everything   | partial | same title, without `aria-multiselectable`, which has no React Native prop                    |
+| with automatic activation, moving focus selects                             | pass    | same title                                                                                    |
+| without selection, items have no aria-selected                              | pass    | same title, `selected` is absent from `accessibilityState`                                    |
+| checking a branch checks everything in it                                   | pass    | same title                                                                                    |
+| Space checks the focused item, and a disabled item keeps its check          | pass    | same title                                                                                    |
+| checking a leaf leaves the selection and the branch alone                   | pass    | same title                                                                                    |
+| every item says its level and place among its siblings                      | skip    | `aria-level`, `aria-posinset` and `aria-setsize` have no React Native prop and are dropped    |
+| the current page's item is marked                                           | partial | same title, `aria-current` has no native form, so the item reads as `selected`                |
+| **tree.a11y.spec**                                                          |         |                                                                                               |
+| no axe violations with every branch collapsed                               | skip    | No axe on native                                                                              |
+| no axe violations with nested branches expanded and an item selected        | skip    | No axe on native                                                                              |
+| no axe violations with checkboxes                                           | skip    | No axe on native                                                                              |
+| no axe violations with multiple selection and collapsed groups kept mounted | skip    | No axe on native                                                                              |
+| the tree is named, and each item by its label alone                         | partial | same title, an item is named through `accessibilityLabelledBy`                                |
+| the accessibility tree                                                      | skip    | A snapshot of the web accessibility tree                                                      |
+| checkPattern finds no problems with the tree pattern                        | skip    | A web accessibility pattern check                                                             |
+| **tree.counts.spec**                                                        |         |                                                                                               |
+| mounting puts each folder's items in order once (n=10)                      | skip    | Counts DOM calls like `compareDocumentPosition` in a browser                                  |
+| mounting puts each folder's items in order once (n=500)                     | skip    | Counts DOM calls like `compareDocumentPosition` in a browser                                  |
+| expanding a folder does no work that grows with the item count (n=10)       | skip    | Counts DOM calls like `compareDocumentPosition` in a browser                                  |
+| expanding a folder does no work that grows with the item count (n=500)      | skip    | Counts DOM calls like `compareDocumentPosition` in a browser                                  |
+| **tree.render.spec**                                                        |         |                                                                                               |
+| the current page's item is marked, and its branch starts expanded           | skip    | There are no links to render or follow. A label is a `Text`                                   |
+| Tab lands on the current page's item, and links stay out of the tab order   | skip    | There are no links to render or follow. A label is a `Text`                                   |
+| Enter follows the item's link                                               | skip    | There are no links to render or follow. A label is a `Text`                                   |
+| clicking a link follows it and focuses its item                             | skip    | There are no links to render or follow. A label is a `Text`                                   |
+| **tree.rtl.spec**                                                           |         |                                                                                               |
+| Left expands a branch, then moves to its first child                        | skip    | There is no `dir`. Core reads it from the element, which the host stand-in does not have      |
+| Right moves to the parent, then collapses it                                | skip    | There is no `dir`. Core reads it from the element, which the host stand-in does not have      |
+| **tree.sr.spec**                                                            |         |                                                                                               |
+| announcements while using the tree with a keyboard                          | skip    | Needs a screen reader recording; not on native                                                |
+| expanding the focused item is announced on Apple platforms                  | skip    | Needs a screen reader recording; not on native                                                |
+| nothing is announced elsewhere, where screen readers read the change        | skip    | Needs a screen reader recording; not on native                                                |
+| **tree.ssr.spec**                                                           |         |                                                                                               |
+| a tree hydrates without mismatches                                          | skip    | There is no server rendering                                                                  |
+| the server's markup has one tab stop, on the selected item                  | skip    | There is no server rendering                                                                  |
+| levels render on the server, and positions once items are in the page       | skip    | There is no server rendering                                                                  |
+| checked branches hydrate without mismatches                                 | skip    | There is no server rendering                                                                  |
+
+Beyond the spec: a data tree, and a tree whose branches expand by press alone. The core change in this branch: pressing a checkbox read the global `document`, which native does not have.
+
+Counts: 53 spec cases, 23 pass, 6 partial, 24 skip, 0 fail. 55 tests in `test/tree.test.tsx`, 31 pass and 24 skipped with a reason.
+
 ## Hardware keys on a device
 
 The parts take `onKeyDown` and `onKeyUp`, the only key props React Native 0.86 has on `View` and `Pressable`. It has no `keyDownEvents`: that prop belongs to the macOS and Windows forks. The tests send those events directly, so they pass whether or not a device delivers any.
@@ -1188,6 +1259,6 @@ Statuses: done, next (maps directly, copy Switch), needs native design (an open 
 | token-input       | needs native design (TextInput)               |
 | toolbar           | done                                          |
 | tooltip           | needs native design (no hover)                |
-| tree              | next                                          |
+| tree              | done                                          |
 | trigger-menu      | needs native design (popup)                   |
 | waterfall         | next                                          |
