@@ -13,7 +13,6 @@ import type {
 import {
   attrs,
   commit,
-  directNames,
   handlers as partHandlers,
   keep,
   partState,
@@ -684,11 +683,11 @@ function usePartState<P extends Primitive, S extends SlotName<P>>(
   if (preview && !preview.handed) {
     preview.pending.add(last)
   }
-  // `full` compares the attributes core writes itself too, after a commit, and
-  // `props` compares them though the state didn't change, after another
-  // part's props did.
+  // `props` compares the attributes though the state didn't change, after
+  // another part's props did. Core writes a slot's `direct` attributes to its
+  // element, which a native host doesn't show, so they render like the rest.
   const check = React.useCallback(
-    (full: boolean, props = false) => {
+    (props = false) => {
       const shown = last.current
       const outdated = readIn(
         shown.handle,
@@ -719,14 +718,7 @@ function usePartState<P extends Primitive, S extends SlotName<P>>(
           shown.version = renderVersion(instance)
           // A part that isn't in the page has no attributes to keep current,
           // like a closed popup's content learning its trigger's id.
-          return (
-            shows &&
-            !sameAttrs(
-              attrs(part, shown.props, now),
-              shown.attrs,
-              full ? undefined : directNames(part)
-            )
-          )
+          return shows && !sameAttrs(attrs(part, shown.props, now), shown.attrs)
         },
         shown.around
       )
@@ -747,7 +739,7 @@ function usePartState<P extends Primitive, S extends SlotName<P>>(
     preview?.pending.delete(last)
     last.current = rendered
     // Changes between the render and now, like another part binding, count too.
-    check(true)
+    check()
     // Children commit first, and so do parts elsewhere that read this one's
     // committed props, which check again now.
     if (changed) {
@@ -758,7 +750,7 @@ function usePartState<P extends Primitive, S extends SlotName<P>>(
   // A new key is a new part, and a new value the part selects on needs a new subscription.
   const selected = selectedKeys(part, props)
   React.useLayoutEffect(() => {
-    const recheck = () => check(true, true)
+    const recheck = () => check(true)
     let all = rechecks.get(instance)
     if (!all) {
       rechecks.set(instance, (all = new Set()))
@@ -768,7 +760,7 @@ function usePartState<P extends Primitive, S extends SlotName<P>>(
       part,
       () => {
         if (!handing?.pending.has(last)) {
-          check(false)
+          check()
         }
       },
       last.current.props

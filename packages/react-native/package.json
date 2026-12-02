@@ -47,7 +47,8 @@
     "./tabs": "./src/tabs.tsx",
     "./toggle": "./src/toggle.tsx",
     "./toolbar": "./src/toolbar.tsx",
-    "./tree": "./src/tree.tsx"
+    "./tree": "./src/tree.tsx",
+    "./waterfall": "./src/waterfall.tsx"
   },
   "sideEffects": false,
   "files": [
@@ -154,6 +155,10 @@
       "./tree": {
         "types": "./dist/tree.d.ts",
         "default": "./dist/tree.js"
+      },
+      "./waterfall": {
+        "types": "./dist/waterfall.d.ts",
+        "default": "./dist/waterfall.js"
       },
       "./package.json": "./package.json"
     }
