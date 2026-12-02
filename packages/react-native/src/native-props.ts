@@ -20,7 +20,8 @@ const stateNames: Record<string, string> = {
   "aria-pressed": "checked",
   "aria-disabled": "disabled",
   "aria-selected": "selected",
-  // The current page or step is the nearest native has to "selected".
+  // The current page or step is the nearest native has to "selected", unless
+  // the part says whether it is selected itself, as a calendar's today does.
   "aria-current": "selected",
   "aria-expanded": "expanded",
   "aria-busy": "busy",
@@ -60,6 +61,11 @@ function toNativeProps(attrs: Attrs) {
       props.style = hiddenStyle
     } else if (name === "tabindex") {
       props.focusable = value !== "-1"
+    } else if (
+      name === "aria-current" &&
+      attrs["aria-selected"] !== undefined
+    ) {
+      // `aria-selected` says it, so being current doesn't select the part.
     } else if (name in stateNames) {
       state[stateNames[name]] = stateValue(name, value)
     } else if (ariaProps.has(name)) {

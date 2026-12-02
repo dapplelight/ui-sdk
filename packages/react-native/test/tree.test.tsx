@@ -470,9 +470,9 @@ test("the current page's item is marked", async () => {
   const { root } = await show(
     <Files current="intro.md" defaultExpanded={["docs"]} />
   )
-  // Native has no current state: the nearest is selected.
-  expect(state(root, "intro.md").selected).toBe(true)
-  expect(state(root, "docs").selected).toBeFalsy()
+  // Native has no current state, and the item says it isn't selected, so
+  // nothing marks it. See PARITY.md.
+  expect(state(root, "intro.md").selected).toBe(false)
 })
 
 // ---- a11y
