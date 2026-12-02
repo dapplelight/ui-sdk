@@ -26,6 +26,7 @@
     "./accordion": "./src/accordion.tsx",
     "./avatar": "./src/avatar.tsx",
     "./button": "./src/button.tsx",
+    "./calendar": "./src/calendar.tsx",
     "./checkbox": "./src/checkbox.tsx",
     "./collapsible": "./src/collapsible.tsx",
     "./field": "./src/field.tsx",
@@ -65,6 +66,10 @@
       "./button": {
         "types": "./dist/button.d.ts",
         "default": "./dist/button.js"
+      },
+      "./calendar": {
+        "types": "./dist/calendar.d.ts",
+        "default": "./dist/calendar.js"
       },
       "./checkbox": {
         "types": "./dist/checkbox.d.ts",
