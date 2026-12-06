@@ -1,0 +1,54 @@
+name: Publish @dobbykit/ui-sdk fork packages
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Explicit version (leave empty for <upstream>-dobby.<sha>)"
+        required: false
+        type: string
+      tag:
+        description: "npm dist-tag"
+        required: false
+        default: "latest"
+        type: string
+      dry_run:
+        description: "Dry run (npm pack --dry-run only)"
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feat/react-native
+
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          registry-url: "https://registry.npmjs.org"
+
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @ui-sdk/react-native test
+
+      - name: Stage and publish @dobbykit/ui-sdk-core & @dobbykit/ui-sdk-react-native
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          ARGS=("--tag" "${{ inputs.tag || 'latest' }}")
+          if [ -n "${{ inputs.version }}" ]; then
+            ARGS+=("--version" "${{ inputs.version }}")
+          fi
+          if [ "${{ inputs.dry_run }}" = "true" ]; then
+            ARGS+=("--dry-run")
+          fi
+          node scripts/publish-dobbykit-fork.mjs "${ARGS[@]}"
