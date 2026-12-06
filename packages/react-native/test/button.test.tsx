@@ -1,4 +1,5 @@
 import * as React from "react"
+import { Pressable } from "react-native"
 import { afterEach, beforeEach, expect, test, vi } from "vitest"
 import { Button } from "../src/button"
 import { focusLog as focuses } from "./recorders"
@@ -200,6 +201,21 @@ test("a style function gets the button's state", async () => {
 test("a Pressable prop like testID reaches the host", async () => {
   const { root } = await render(<Button aria-label="Save" testID="save" />)
   expect(named(root, "Save").props.testID).toBe("save")
+})
+
+test("merging array styles with a render element preserves style properties", async () => {
+  const { root } = await render(
+    <Button
+      aria-label="Save"
+      style={[{ height: 48 }, false, { opacity: 0.9 }]}
+      render={<Pressable style={{ padding: 8 }} />}
+    />
+  )
+  expect(named(root, "Save").props.style).toEqual({
+    height: 48,
+    opacity: 0.9,
+    padding: 8,
+  })
 })
 
 test.skip("a submit button submits its form", () => {

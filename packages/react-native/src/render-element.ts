@@ -49,18 +49,53 @@ function mergeProps(...sources: Record<string, any>[]) {
   return result
 }
 
+function flattenStyle(
+  style: unknown,
+  out: Record<string, unknown>,
+  list: unknown[]
+): boolean {
+  if (!style) {
+    return true
+  }
+  if (Array.isArray(style)) {
+    let allObjects = true
+    for (const item of style) {
+      if (!flattenStyle(item, out, list)) {
+        allObjects = false
+      }
+    }
+    return allObjects
+  }
+  if (typeof style === "object") {
+    Object.assign(out, style)
+    list.push(style)
+    return true
+  }
+  list.push(style)
+  return false
+}
+
+function combineStyles(earlier: unknown, later: unknown) {
+  const out: Record<string, unknown> = {}
+  const list: unknown[] = []
+  const a = flattenStyle(earlier, out, list)
+  const b = flattenStyle(later, out, list)
+  if (!a || !b) {
+    return list.length <= 1 ? list[0] : list
+  }
+  return out
+}
+
 // Styles merge, and a function of the part's state stays a function, so a
 // part's own inline styles never drop a user's style function.
 function mergeStyles(earlier: unknown, later: unknown) {
   if (typeof earlier !== "function" && typeof later !== "function") {
-    return { ...(earlier as object), ...(later as object) }
+    return combineStyles(earlier, later)
   }
   const resolve = (style: unknown, state: unknown) =>
     typeof style === "function" ? style(state) : style
-  return (state: unknown) => ({
-    ...resolve(earlier, state),
-    ...resolve(later, state),
-  })
+  return (state: unknown) =>
+    combineStyles(resolve(earlier, state), resolve(later, state))
 }
 
 const mergedRefs = new WeakMap<
