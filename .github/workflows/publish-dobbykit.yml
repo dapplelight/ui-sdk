@@ -1,6 +1,12 @@
 name: Publish @dobbykit/ui-sdk fork packages
 
 on:
+  push:
+    branches: [feat/react-native]
+    paths:
+      - "packages/core/**"
+      - "packages/react-native/**"
+      - "scripts/publish-dobbykit-fork.mjs"
   workflow_dispatch:
     inputs:
       version:
@@ -22,6 +28,10 @@ permissions:
   contents: read
   id-token: write
 
+concurrency:
+  group: publish-dobbykit
+  cancel-in-progress: false
+
 jobs:
   publish:
     runs-on: ubuntu-latest
@@ -33,16 +43,17 @@ jobs:
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24
           cache: pnpm
           registry-url: "https://registry.npmjs.org"
+
+      # npm Trusted Publishing (OIDC) requires npm >= 11.5.1.
+      - run: npm install -g npm@latest
 
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter @ui-sdk/react-native test
 
       - name: Stage and publish @dobbykit/ui-sdk-core & @dobbykit/ui-sdk-react-native
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: |
           ARGS=("--tag" "${{ inputs.tag || 'latest' }}")
           if [ -n "${{ inputs.version }}" ]; then
